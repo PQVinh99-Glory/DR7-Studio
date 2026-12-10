@@ -49,12 +49,12 @@ lr_cnt = count_entries(lerning_file, "<!-- LERNING_ENTRIES_START -->", "<!-- LER
 
 msg = (
     f"[DR7-Studio v{ver} Bootstrap] "
-    f"BẮT BUỘC tuân thủ 'AGENTS.md' & 'state.json' (Task hiện tại: {active_task} | Open issues: {open_cnt}). "
+    f"BẮT BUỘC tuân thủ 'AGENTS.md' (Hiến pháp), 'pipelines.md' (Quy trình tác nghiệp) & 'state.json' (Task hiện tại: {active_task} | Open issues: {open_cnt}). "
     f"Trạng thái: {focus_summary} "
     f"| Quy tắc phân biệt & đọc file: "
-    f"(1) 'skills.md' ({sk_cnt} quy trình end-to-end từ Atlas -> Hoạt ảnh đã được Owner duyệt) KHÁC với '.agents/skills/*' (công cụ xử lý sprite cấp thấp); "
-    f"(2) Đọc 'lerning.md' ({lr_cnt} bài học lỗi đã fix) trước khi xử lý sprite/code; "
-    f"(3) Mọi hoạt ảnh phải pass test Engine rồi đồng bộ 1:1 SHA-256 ra localhost:8080 cho Human Test; "
+    f"(1) Mở đúng mục trong 'pipelines.md' ([PIPE-ASSET]/[PIPE-ITEM]/[PIPE-MAP]/[PIPE-TEST]/[PIPE-CLEANUP]/[MODULE-MAP]) trước khi làm; "
+    f"(2) 'skills.md' ({sk_cnt} quy trình đã được Owner duyệt) KHÁC với '.agents/skills/*' (công cụ cấp thấp); "
+    f"(3) Đọc 'lerning.md' ({lr_cnt} bài học lỗi đã fix) trước khi xử lý sprite/code; "
     f"(4) Cập nhật 'state.json' sau mỗi task và chạy './loop.sh test'."
 )
 print(json.dumps({"injectSteps": [{"systemMessage": {"systemMessage": msg}}]}, ensure_ascii=False))
@@ -92,7 +92,7 @@ print(f"  -> {cf['summary']}")
 print(f"• Open Issues    : {len(st.get('open_issues', []))} vấn đề đang mở trong state.json")
 print("----------------------------------------------------------------------")
 print(" QUY TẮC BẮT BUỘC KHI NÀO ĐỌC / GHI CÁC FILE BỘ NHỚ:")
-print("  1. [BẮT BUỘC MỌI PHIÊN] AGENTS.md (duy nhất, không giữ agent.md dư thừa) & state.json")
+print("  1. [BẮT BUỘC MỌI PHIÊN] AGENTS.md (Hiến pháp gọn <=24KB), pipelines.md (Quy trình chi tiết) & state.json")
 print(f"  2. [QUY TRÌNH ATLAS -> HOẠT ẢNH] skills.md (Hiện có: {sk_cnt} quy trình Owner đã duyệt):")
 print("     -> KHÔNG nhầm với '.agents/skills/*' (skill công cụ tách nền/đóng gói sprite cấp thấp).")
 print("     -> Chỉ GHI vào skills.md sau khi Owner nghiệm thu Human Test thành công.")
@@ -114,9 +114,18 @@ errors = []
 if (root / "agent.md").exists() or (root / "agent.md").is_symlink():
     errors.append("Phát hiện file dư thừa 'agent.md' — chỉ giữ duy nhất 'AGENTS.md' cho cả AGY CLI và OpenAI Codex.")
 
+# 1b. Enforce 8A cleanup invariants: no godot-sprite3d/, aseprite/, or legacy tests/SkillAnimator2D.gd proxy
+if (root / "tests" / "SkillAnimator2D.gd").exists():
+    errors.append("Phát hiện proxy cũ tests/SkillAnimator2D.gd — mọi prefab phải trỏ thẳng res://scenes/SkillAnimator2D.gd.")
+for bad_sub in ("godot-sprite3d", "aseprite"):
+    found_bad = sorted(p for p in (root / "assets").glob(f"*/godot_bundle/{bad_sub}") if p.exists())
+    if found_bad:
+        errors.append(f"Phát hiện thư mục dư thừa '{bad_sub}' trong bundle (vi phạm Điều 3.3 / 8A): {[str(p.relative_to(root)) for p in found_bad]}")
+
 required_files = [
     "VERSION",
     "AGENTS.md",
+    "pipelines.md",
     "state.json",
     "skills.md",
     "lerning.md",
@@ -130,6 +139,12 @@ required_files = [
 for rel in required_files:
     if not (root / rel).exists():
         errors.append(f"Thiếu file bắt buộc: {rel}")
+
+if (root / "pipelines.md").is_file():
+    ptxt = (root / "pipelines.md").read_text(encoding="utf-8")
+    for ptag in ("[PIPE-ASSET]", "[PIPE-ITEM]", "[PIPE-MAP]", "[PIPE-TEST]", "[PIPE-CLEANUP]", "[PIPE-PRE-BETA]", "[MODULE-MAP]"):
+        if ptag not in ptxt:
+            errors.append(f"pipelines.md thiếu mục bắt buộc: {ptag}")
 
 dot_agent = root / ".agent"
 if not dot_agent.exists() or dot_agent.resolve() != (root / ".agents").resolve():
@@ -170,6 +185,16 @@ if rust_cargo.exists():
     if f'version = "{ver_txt}"' not in ct:
         errors.append(f"engines/rust_combat_sim/Cargo.toml chưa đồng bộ version = \"{ver_txt}\"")
 
+export_presets = root / "export_presets.cfg"
+if export_presets.exists():
+    ep = export_presets.read_text(encoding="utf-8")
+    if f'version/name="{ver_txt}"' not in ep:
+        errors.append(f"export_presets.cfg (Android) chưa đồng bộ version/name=\"{ver_txt}\"")
+    if f'application/short_version="{ver_txt}"' not in ep:
+        errors.append(f"export_presets.cfg (iOS) chưa đồng bộ application/short_version=\"{ver_txt}\"")
+    if 'name="Windows Desktop"' in ep and f'application/product_version="{ver_txt}"' not in ep:
+        errors.append(f"export_presets.cfg (Windows) chưa đồng bộ application/product_version=\"{ver_txt}\"")
+
 # 4. skills.md & lerning.md structural markers
 for fname, s_tag, e_tag in [
     ("skills.md", "<!-- SKILLS_ENTRIES_START -->", "<!-- SKILLS_ENTRIES_END -->"),
@@ -179,8 +204,44 @@ for fname, s_tag, e_tag in [
         txt = (root / fname).read_text(encoding="utf-8")
         if s_tag not in txt or e_tag not in txt:
             errors.append(f"{fname} thiếu cặp thẻ đánh dấu {s_tag} ... {e_tag}")
+        elif fname == "lerning.md":
+            m_lr = re.search(rf"{re.escape(s_tag)}(.*?){re.escape(e_tag)}", txt, re.S)
+            if m_lr:
+                inside_ids = re.findall(r"^###\s+\[(LRN-\d+)\]", m_lr.group(1), re.M)
+                all_ids = re.findall(r"^###\s+\[(LRN-\d+)\]", txt, re.M)
+                if len(inside_ids) != len(all_ids):
+                    errors.append(
+                        f"lerning.md có {len(all_ids) - len(inside_ids)} bài học nằm ngoài thẻ {e_tag}"
+                    )
+                if len(all_ids) != len(set(all_ids)):
+                    seen = set()
+                    dups = sorted({x for x in all_ids if x in seen or seen.add(x)})
+                    errors.append(f"lerning.md bị trùng mã bài học: {dups}")
 
-# 5. Validate Engine ⇄ Localhost Zero-Drift Parity & Animation Completeness Gate
+# 5. Validate assets/roster.json schema consistency (no type drift, no duplicate archive paths)
+if (root / "assets" / "roster.json").is_file():
+    try:
+        rj = json.loads((root / "assets" / "roster.json").read_text(encoding="utf-8"))
+        for ch in rj.get("characters", []):
+            cid = str(ch.get("character_id", "<unknown>"))
+            if ch.get("status") != "finalized_owner_approved":
+                errors.append(f"assets/roster.json [{cid}]: status phải là 'finalized_owner_approved', đang là {ch.get('status')!r}")
+            if ch.get("atlas_stage") != "finalized_owner_approved":
+                errors.append(f"assets/roster.json [{cid}]: atlas_stage phải là 'finalized_owner_approved', đang là {ch.get('atlas_stage')!r}")
+            oa = ch.get("owner_animation_approval")
+            if not isinstance(oa, dict):
+                errors.append(f"assets/roster.json [{cid}]: owner_animation_approval phải là dict, đang là {type(oa).__name__}")
+            else:
+                for rk in ("status", "workflow_id", "approval_file", "atlas_sha256"):
+                    if not oa.get(rk):
+                        errors.append(f"assets/roster.json [{cid}]: owner_animation_approval thiếu trường '{rk}'")
+                prev = oa.get("previous_approval_archive")
+                if isinstance(prev, list) and len(prev) != len(set(prev)):
+                    errors.append(f"assets/roster.json [{cid}]: previous_approval_archive bị trùng phần tử: {prev}")
+    except Exception as exc:
+        errors.append(f"assets/roster.json lỗi cú pháp JSON: {exc}")
+
+# 6. Validate Engine ⇄ Localhost Zero-Drift Parity & Animation Completeness Gate
 sys.path.insert(0, str(root / "tools" / "preview"))
 import server as preview_server
 parity = preview_server.verify_engine_localhost_parity()
@@ -242,6 +303,7 @@ st = json.loads(st_path.read_text(encoding="utf-8"))
 now_iso = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 st["updated_at"] = now_iso
+st["last_updated_utc"] = now_iso
 st["current_focus"]["active_task_id"] = tid
 st["current_focus"]["status"] = tstatus
 st["current_focus"]["summary"] = tsum
@@ -269,6 +331,11 @@ PY
 
   web-export)
     mkdir -p "$ROOT_DIR/build/web"
+    touch "$ROOT_DIR/build/.gdignore"
+    if [ ! -x "$ROOT_DIR/tools/godot/godot" ] || [ ! -f "$HOME/.local/share/godot/export_templates/4.7.2.stable/web_nothreads_release.zip" ]; then
+      echo "[loop.sh] Đang tự động tải Godot 4.7.2 + Export Templates cho Godot Web..."
+      bash "$ROOT_DIR/tools/godot/install_godot.sh" --with-templates
+    fi
     echo "[loop.sh] Importing & exporting Godot 4.7.2 Web (Compatibility)..."
     "$ROOT_DIR/tools/godot/godot" --headless --path "$ROOT_DIR" --editor --import >/dev/null
     "$ROOT_DIR/tools/godot/godot" --headless --path "$ROOT_DIR" --export-release "Web" "$ROOT_DIR/build/web/index.html"
@@ -280,24 +347,123 @@ shell = Path(sys.argv[1])
 html = shell.read_text(encoding="utf-8")
 needle = "#canvas {\n\tdisplay: block;\n}"
 assert needle in html, "Godot Web canvas CSS marker missing"
-shell.write_text(html.replace(needle, "#canvas {\n\tdisplay: block;\n\timage-rendering: pixelated;\n}", 1), encoding="utf-8")
+html = html.replace(needle, "#canvas {\n\tdisplay: block;\n\timage-rendering: pixelated;\n}", 1)
+# Disable stale PWA Service Worker caching on localhost/127.0.0.1 so F5 always loads the newest index.pck immediately!
+sw_guard = """<script>
+if ((location.hostname === 'localhost' || location.hostname === '127.0.0.1') && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
+  if (window.caches && caches.keys) { caches.keys().then(ks => ks.forEach(k => { if (k !== 'dr7-godot-hash-v1') caches.delete(k); })).catch(() => {}); }
+}
+</script>
+</head>"""
+if "navigator.serviceWorker.getRegistrations()" not in html and "</head>" in html:
+    html = html.replace("</head>", sw_guard, 1)
+shell.write_text(html, encoding="utf-8")
+PY
+    python3 - "$ROOT_DIR/build/web/index.wasm" <<'PY'
+import gzip, os
+from pathlib import Path
+import sys
+src = Path(sys.argv[1])
+if src.is_file():
+    dst = src.with_name(src.name + ".gz")
+    tmp = dst.with_name(dst.name + ".tmp")
+    with src.open("rb") as fin, gzip.open(tmp, "wb", compresslevel=5) as fout:
+        while True:
+            chunk = fin.read(1024 * 1024)
+            if not chunk:
+                break
+            fout.write(chunk)
+    os.replace(tmp, dst)
 PY
     echo "[OK] Godot Web export sẵn sàng tại build/web/index.html"
     ;;
 
   apk-debug)
     mkdir -p "$ROOT_DIR/build/android"
+    touch "$ROOT_DIR/build/.gdignore"
+    if [ ! -x "$ROOT_DIR/tools/godot/godot" ] || [ ! -f "$HOME/.local/share/godot/export_templates/4.7.2.stable/android_debug.apk" ]; then
+      echo "[loop.sh] Đang tự động tải Godot 4.7.2 + Export Templates cho Android APK..."
+      bash "$ROOT_DIR/tools/godot/install_godot.sh" --with-templates
+    fi
     echo "[loop.sh] Importing & exporting Godot 4.7.2 Android Debug APK..."
     "$ROOT_DIR/tools/godot/godot" --headless --path "$ROOT_DIR" --editor --import >/dev/null
     "$ROOT_DIR/tools/godot/godot" --headless --path "$ROOT_DIR" --export-debug "Android" "$ROOT_DIR/build/android/dr7-studio-debug.apk"
     echo "[OK] Android APK xuất xong tại build/android/dr7-studio-debug.apk"
     ;;
 
+  ios-repack)
+    shift || true
+    BASE_IPA="${1:-$ROOT_DIR/build/ios/base/dr7-studio-base.ipa}"
+    OUT_IPA="$ROOT_DIR/build/ios/dr7-studio-unsigned.ipa"
+    APP_VER="$(tr -d '[:space:]' < "$ROOT_DIR/VERSION")"
+    if [ ! -f "$BASE_IPA" ]; then
+      echo "[WARN] Chưa có base iOS IPA tại: $BASE_IPA" >&2
+      echo "       Hãy chạy 1 lần workflow GitHub Actions 'Build iOS IPA' (signing_mode=unsigned_sideload)," >&2
+      echo "       tải file .ipa nền đặt vào build/ios/base/dr7-studio-base.ipa rồi chạy lại './loop.sh ios-repack' hoặc './loop.sh build-all'." >&2
+      exit 2
+    fi
+    bash "$ROOT_DIR/tools/ios/repack_ios_pck.sh" "$BASE_IPA" "$OUT_IPA"
+    BASE_HOST="${DR7_ALTSTORE_BASE_URL:-http://localhost:8080}"
+    python3 "$ROOT_DIR/tools/ios/generate_altstore_source.py" \
+      --version "$APP_VER" \
+      --ipa "$OUT_IPA" \
+      --download-url "${BASE_HOST}/api/download-ios-unsigned.ipa" \
+      --source-url "${BASE_HOST}/api/ios-altstore-source.json" \
+      --icon-url "${BASE_HOST}/assets/app_icon/icon_512.png" \
+      --output "$ROOT_DIR/build/ios/altstore-source.json"
+    echo "[OK] iOS IPA đồng bộ sẵn sàng tại $OUT_IPA"
+    ;;
+
+  win-setup)
+    bash "$ROOT_DIR/tools/windows/build_windows_setup.sh"
+    ;;
+
+  build-all)
+    echo "[loop.sh] === Đồng bộ 1:1 Web + Android APK + iOS IPA + Windows setup.exe ==="
+    "$ROOT_DIR/loop.sh" web-export
+    "$ROOT_DIR/loop.sh" apk-debug
+    if [ -f "$ROOT_DIR/build/ios/base/dr7-studio-base.ipa" ]; then
+      "$ROOT_DIR/loop.sh" ios-repack "$ROOT_DIR/build/ios/base/dr7-studio-base.ipa"
+    else
+      echo "[INFO] Bỏ qua repack iOS IPA tự động vì chưa có build/ios/base/dr7-studio-base.ipa (cần tải 1 lần từ GitHub Actions macos-latest)."
+    fi
+    if command -v makensis >/dev/null 2>&1; then
+      "$ROOT_DIR/loop.sh" win-setup
+    else
+      echo "[INFO] Bỏ qua build Windows setup.exe vì chưa cài 'makensis' (sudo apt-get install -y nsis)."
+    fi
+    echo "[loop.sh] === Tóm tắt SHA-256 đồng bộ bản build ==="
+    sha256sum "$ROOT_DIR/build/web/index.pck" "$ROOT_DIR/build/android/dr7-studio-debug.apk"
+    if [ -f "$ROOT_DIR/build/ios/dr7-studio-unsigned.ipa" ]; then
+      sha256sum "$ROOT_DIR/build/ios/dr7-studio-unsigned.ipa"
+    fi
+    if [ -f "$ROOT_DIR/build/windows/dr7-studio-setup.exe" ]; then
+      sha256sum "$ROOT_DIR/build/windows/dr7-studio-setup.exe"
+    fi
+    ;;
+
+  deploy-staging)
+    shift || true
+    exec python3 "$ROOT_DIR/tools/alpha/deploy_alpha_r2_and_worker.py" "$@"
+    ;;
+
+  serve)
+    shift
+    exec python3 "$ROOT_DIR/tools/preview/server.py" "$@"
+    ;;
+
   test)
+    RAN_SUITES=("Governance" "Python")
+    SKIPPED_SUITES=()
     "$ROOT_DIR/loop.sh" check
     echo "[loop.sh] Đang chạy Python Unit Tests..."
     python3 -m unittest discover -s "$ROOT_DIR/tests" -p "test_*.py" -v
     if [ -x "$ROOT_DIR/tools/godot/godot" ] && [ -f "$ROOT_DIR/project.godot" ]; then
+      if [ ! -d "$ROOT_DIR/.godot/imported" ] || [ -z "$(ls -A "$ROOT_DIR/.godot/imported" 2>/dev/null)" ]; then
+        echo "[loop.sh] Phát hiện chưa có cache .godot/imported — tự động chạy Godot --editor --import..."
+        "$ROOT_DIR/tools/godot/godot" --headless --path "$ROOT_DIR" --editor --import >/dev/null
+      fi
       echo "[loop.sh] Đang chạy Godot 4.7.2 Headless Engine Verification..."
       "$ROOT_DIR/tools/godot/godot" --headless --path "$ROOT_DIR" --script res://tests/test_character_bundles.gd
       "$ROOT_DIR/tools/godot/godot" --headless --path "$ROOT_DIR" --script res://tests/test_tasmanian_charge.gd
@@ -308,24 +474,48 @@ PY
       "$ROOT_DIR/tools/godot/godot" --headless --path "$ROOT_DIR" --script res://tests/test_trex_turn.gd
       "$ROOT_DIR/tools/godot/godot" --headless --path "$ROOT_DIR" --script res://tests/test_chilopoda_actions.gd
       "$ROOT_DIR/tools/godot/godot" --headless --path "$ROOT_DIR" --script res://tests/test_arena_sandbox.gd
+      "$ROOT_DIR/tools/godot/godot" --headless --path "$ROOT_DIR" --script res://tests/test_alpha_login_and_sync.gd
+      "$ROOT_DIR/tools/godot/godot" --headless --path "$ROOT_DIR" --script res://tests/test_headless_two_clients.gd
       "$ROOT_DIR/tools/godot/godot" --headless --path "$ROOT_DIR" --script res://tests/test_floating_camera_actions.gd
       "$ROOT_DIR/tools/godot/godot" --headless --path "$ROOT_DIR" --script res://tests/test_shenron_summon.gd
       "$ROOT_DIR/tools/godot/godot" --headless --path "$ROOT_DIR" --script res://tests/test_dragon_ball_items.gd
+      "$ROOT_DIR/tools/godot/godot" --headless --path "$ROOT_DIR" --script res://tests/test_antamina_genki_cell_arena.gd
+      RAN_SUITES+=("Godot 4")
       if command -v xvfb-run >/dev/null 2>&1; then
         echo "[loop.sh] Đang chạy Godot Compatibility Shader GPU Tests (opengl3)..."
         xvfb-run -a "$ROOT_DIR/tools/godot/godot" --rendering-driver opengl3 --path "$ROOT_DIR" --script res://tests/test_compatibility_shaders.gd
         xvfb-run -a "$ROOT_DIR/tools/godot/godot" --rendering-driver opengl3 --path "$ROOT_DIR" --script res://tests/test_shenron_dissolve_render.gd
+        RAN_SUITES+=("Shaders")
+      else
+        echo "[SKIP] Bỏ qua Godot OpenGL3 Shader GPU Tests vì môi trường chưa cài 'xvfb-run'." >&2
+        SKIPPED_SUITES+=("Shaders(no-xvfb-run)")
       fi
+    else
+      echo "[SKIP] Bỏ qua Godot 4 Headless Engine Verification vì chưa có binary tools/godot/godot." >&2
+      SKIPPED_SUITES+=("Godot4(no-binary)" "Shaders(no-godot)")
     fi
     if [ -f "$ROOT_DIR/engines/rust_combat_sim/Cargo.toml" ] && command -v cargo >/dev/null 2>&1; then
-      echo "[loop.sh] Đang chạy Rust 1.99.1 Real-Time >2,000 Combat Engine Unit Tests..."
+      RUSTC_VER="$(rustc --version 2>/dev/null || echo 'Rust')"
+      echo "[loop.sh] Đang chạy ${RUSTC_VER} Real-Time >2,000 Combat Engine Unit Tests..."
       cargo test --manifest-path "$ROOT_DIR/engines/rust_combat_sim/Cargo.toml"
+      RAN_SUITES+=("Rust")
+    else
+      echo "[SKIP] Bỏ qua Rust cargo test vì môi trường chưa cài 'cargo'." >&2
+      SKIPPED_SUITES+=("Rust(no-cargo)")
     fi
-    echo "[OK] Kiểm thử kỹ thuật './loop.sh test' (Governance + Python + Godot 4 + Shaders + Rust) exit 0. Nghiệm thu chuyển động theo motion_quality và Owner Human Test riêng."
+    RAN_SUMMARY="$(printf '%s + ' "${RAN_SUITES[@]}")"
+    RAN_SUMMARY="${RAN_SUMMARY% + }"
+    if [ "${#SKIPPED_SUITES[@]}" -gt 0 ]; then
+      SKIP_SUMMARY="$(printf '%s, ' "${SKIPPED_SUITES[@]}")"
+      SKIP_SUMMARY="${SKIP_SUMMARY%, }"
+      echo "[OK] Kiểm thử kỹ thuật './loop.sh test' ĐÃ CHẠY: (${RAN_SUMMARY}) exit 0 | BỎ QUA: [${SKIP_SUMMARY}]. Nghiệm thu chuyển động theo motion_quality và Owner Human Test riêng."
+    else
+      echo "[OK] Kiểm thử kỹ thuật './loop.sh test' (${RAN_SUMMARY}) exit 0. Nghiệm thu chuyển động theo motion_quality và Owner Human Test riêng."
+    fi
     ;;
 
   *)
-    echo "Cách dùng: ./loop.sh {status|check|test|web-export|apk-debug|log-task <ID> <status> <summary>|--agy-session-start}" >&2
+    echo "Cách dùng: ./loop.sh {status|check|test|serve|web-export|apk-debug|ios-repack [base.ipa]|win-setup|build-all|deploy-staging [--sync-ios-base]|log-task <ID> <status> <summary>|--agy-session-start}" >&2
     exit 1
     ;;
 esac

@@ -1,0 +1,5 @@
+{
+  "schema": "dr7-studio.review_roster.v1",
+  "note": "Hiện không có nhân vật Human Test đang chờ duyệt. Hệ thống Đại hội Võ thuật (budokai_lobby, budokai_arena, 3 NPC Ghi danh / Satan / BLV) và chuẩn [PIPE-UI] (11/12/13 + Analog 1/6) đã được Owner nghiệm thu và chốt chính thức trong v0.24.0.",
+  "characters": []
+}

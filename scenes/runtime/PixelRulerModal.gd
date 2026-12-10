@@ -10,6 +10,8 @@ signal snap_point_b_requested(world_x: float)
 signal clear_points_requested()
 signal modal_closed()
 
+const RpgUiKitScript = preload("res://scenes/runtime/RpgUiKit.gd")
+
 var panel: PanelContainer = null
 var pick_button: Button = null
 var grid_button: Button = null
@@ -18,6 +20,7 @@ var status_label: Label = null
 var _pick_enabled: bool = false
 var _grid_enabled: bool = false
 var _last_copy_text: String = ""
+var _step_row: HBoxContainer = null
 
 
 func _ready() -> void:
@@ -39,16 +42,7 @@ func _build_ui() -> void:
 	panel.custom_minimum_size = Vector2(580.0, 0.0)
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.05, 0.09, 0.16, 0.92)
-	style.border_color = Color(0.22, 0.74, 0.97, 0.85)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(10)
-	style.content_margin_left = 14
-	style.content_margin_right = 14
-	style.content_margin_top = 10
-	style.content_margin_bottom = 12
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", RpgUiKitScript.make_parchment_panel_style(22, 18))
 	add_child(panel)
 
 	var vbox := VBoxContainer.new()
@@ -57,13 +51,13 @@ func _build_ui() -> void:
 
 	var header := HBoxContainer.new()
 	var title := Label.new()
-	title.text = "📏 Thước Đo PX (1:1 World PX ⇄ APK)"
+	title.text = "Thước Đo PX (1:1 World PX ⇄ APK)"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.add_theme_color_override("font_color", Color(0.38, 0.86, 1.0))
+	title.add_theme_color_override("font_color", RpgUiKitScript.COL_INK)
+	title.add_theme_constant_override("outline_size", 0)
 	header.add_child(title)
 
-	var close_btn := Button.new()
-	close_btn.text = "✕ Đóng"
+	var close_btn := RpgUiKitScript.make_close_x_button(34.0)
 	close_btn.pressed.connect(func() -> void:
 		modal_closed.emit()
 	)
@@ -108,21 +102,17 @@ func _build_ui() -> void:
 	set_a_btn.text = "📍 A = Player"
 	set_a_btn.pressed.connect(func() -> void: set_point_a_player_requested.emit())
 	row2.add_child(set_a_btn)
-
-	var snap1_btn := Button.new()
-	snap1_btn.text = "🧱 B = Bậc 1 (2850)"
-	snap1_btn.pressed.connect(func() -> void: snap_point_b_requested.emit(2850.0))
-	row2.add_child(snap1_btn)
-
-	var snap2_btn := Button.new()
-	snap2_btn.text = "🧱 B = Bậc 2 (3695)"
-	snap2_btn.pressed.connect(func() -> void: snap_point_b_requested.emit(3695.0))
-	row2.add_child(snap2_btn)
 	vbox.add_child(row2)
+
+	_step_row = HBoxContainer.new()
+	_step_row.add_theme_constant_override("separation", 6)
+	vbox.add_child(_step_row)
+	set_step_edges([2850.0, 3695.0, 4740.0, 5560.0])
 
 	readout_label = Label.new()
 	readout_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	readout_label.add_theme_color_override("font_color", Color(0.93, 0.96, 1.0))
+	readout_label.add_theme_color_override("font_color", RpgUiKitScript.COL_INK)
+	readout_label.add_theme_constant_override("outline_size", 0)
 	readout_label.text = "Chạm 'Đo Player ⇄ Quái' hoặc bật 'Chạm/Kéo Đo 2 Điểm' rồi chạm/kéo trực tiếp trên map."
 	vbox.add_child(readout_label)
 
@@ -153,6 +143,20 @@ func set_grid_enabled(enabled: bool) -> void:
 		grid_button.text = "📐 Lưới PX: BẬT" if enabled else "📐 Lưới PX: TẮT"
 
 
+func set_step_edges(edges: Array) -> void:
+	if _step_row == null:
+		return
+	for ch in _step_row.get_children():
+		ch.queue_free()
+	for i in range(edges.size()):
+		var ex := float(edges[i])
+		var btn := Button.new()
+		btn.text = "🧱 Bậc %d (%d)" % [i + 1, int(round(ex))]
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.pressed.connect(func() -> void: snap_point_b_requested.emit(ex))
+		_step_row.add_child(btn)
+
+
 func apply_safe_area(insets: Dictionary) -> void:
 	if panel == null:
 		return
@@ -180,7 +184,7 @@ func update_metrics(metrics: Dictionary) -> void:
 	var cam_z := float(metrics.get("camera_zoom", 1.0))
 	var vis: Array = metrics.get("visible_logic_size", [1920.0, 1080.0])
 	var cam_p: Array = metrics.get("camera_pos", [960.0, 540.0])
-	var screen_factor := eff_sc / maxf(0.01, cam_z)
+	var screen_factor := eff_sc * maxf(0.01, cam_z)
 
 	var lines := PackedStringArray()
 	if bool(metrics.get("has_a", false)) and bool(metrics.get("has_b", false)):

@@ -60,7 +60,38 @@ target/
 /work/characters/chilopoda/atlas-v1/stage-surface-turn-baseline/
 /work/characters/chilopoda/atlas-v1/live-surface-turn-baseline/
 
+# Local secrets and credentials (NEVER track or bundle)
+.env
+.env.*
+!.env.example
+
 # Generated local exports & scratch / legacy work demos (Owner D6: purged after approval)
 /build/
 /work/
 /.forge/
+**/.wrangler/
+**/node_modules/
+
+# Root Owner reference images (kept locally on disk; never committed or packed into builds)
+/image.png
+/image.png.import
+/image copy.png
+/image copy.png.import
+/image copy 2.png
+/image copy 2.png.import
+/image copy 3.png
+/image copy 3.png.import
+/image copy 4.png
+/image copy 4.png.import
+/image copy 5.png
+/image copy 5.png.import
+/mô phỏng cơ thể gốc.png
+/mô phỏng cơ thể gốc.png.import
+/Screenshot*.png
+/Screenshot*.png.import
+/14282923bd816d901e06be00e3b67d31.jpg
+/14282923bd816d901e06be00e3b67d31.jpg.import
+/8fb31026b10b0d42466603f5e60d780a.jpg
+/8fb31026b10b0d42466603f5e60d780a.jpg.import
+/earth_arena_background_dragon_ball_super_hero_by_psykomysik_dmqot9y-pre.jpg
+/earth_arena_background_dragon_ball_super_hero_by_psykomysik_dmqot9y-pre.jpg.import

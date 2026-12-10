@@ -1,9 +1,9 @@
 {
   "schema": "dr7-studio.state.v1",
-  "updated_at": "2026-11-17T12:28:56Z",
+  "updated_at": "2026-12-10T02:21:10Z",
   "project": {
     "name": "DR7-Studio — Dragon Ball 2D",
-    "version": "0.16.0",
+    "version": "0.30.0",
     "version_history": [
       {
         "version": "0.1.0",
@@ -91,6 +91,11 @@
         "summary": "Owner-approved Bat turn-v1 (PIPE-009): 5 whole-body perspective turn poses (ticks [5,4,3,4,5]), outer white rim & turn_01 pocket cleanup, bidirectional & two-endpoint runtime while preserving v0.10.0 61 frames/FX and Chilopoda v0.11.1. Turn TODO 1/4 complete; starting T-rex audit."
       },
       {
+        "version": "0.12.0",
+        "date": "2026-11-15T06:00:00Z",
+        "summary": "Owner chốt toàn bộ 8 nhân vật (PIPE-011..PIPE-016): Spinosaurus walk-edge-uniform-v1, Tasmanian King Crab uniform-color-v1, Sarcosuchus, Dilophosaurus, Chilopoda fireball-v1, Bat calibration-v1 & 16:9 calibration (docs/releases/v0.12.0-all-characters-finalization.json)."
+      },
+      {
         "version": "0.13.0",
         "date": "2026-11-15T12:36:59.698744+00:00",
         "summary": "Owner nghiệm thu Shenron idle-v5-hover và combo gọi7ngọc/two flashes/pixel ground/persistent aura. PIPE-017."
@@ -114,6 +119,76 @@
         "version": "0.16.0",
         "date": "2026-11-16T15:29:15Z",
         "summary": "Owner chốt chính thức Floating Camera (PIPE-021): quái bay 70x74 1-pass Nearest, nối pha idle<->walk, bắn projectile_fx độc lập +X, AI attack_light fallback, xóa review/ + /work + file tạm root và đóng gói Web/Android APK 1:1."
+      },
+      {
+        "version": "0.17.0",
+        "date": "2026-11-19T13:57:00Z",
+        "summary": "Owner chốt v0.17.0: Alpha Login (AppStartup + Splash + LoginScreen kính mờ viền bạc + Loading 7 Ngọc Rồng + Supabase Auth cho vinhadmin/Vinh & thaiadmin/Thái), Godot 4.7.2 Headless Dedicated Server + Cloudflare R2/DO Staging 0đ (triệt cache PWA SW cũ qua /play/v/<pck_hash12>/ & SW tự xóa cache), sửa đồng bộ PvE/PvP online + hàng chờ power_up Mana + giao cắt địa hình liên tục 4 bậc, và chuẩn hóa Hit Effect mặc định 7 frame assets/fx/hit_impact/ (melee 144px / heavy 216px) cho toàn bộ tướng/quái/boss."
+      },
+      {
+        "version": "0.18.0",
+        "date": "2026-11-21T08:36:13.899612+00:00",
+        "summary": "Chốt chính thức tướng Son Goku (PIPE-022 · 34 clips thân trên 1 trang 4090x4090 Nearest 60Hz + 14 clips FX độc lập assets/fx/songoku_skills_fx, khóa stance_mid chống rung chân, HUD Sân Tập kính mờ chuẩn mẫu, fix online Cloudflare Vinh/Thái, dọn sạch /work, /review và file thừa; đồng bộ 4 nền tảng Web/APK/IPA)."
+      },
+      {
+        "version": "0.19.0",
+        "date": "2026-11-26T08:05:09.802381+00:00",
+        "summary": "Owner chốt chính thức v0.19.0: Son Goku Genki + AI sinh tồn (PIPE-023 · 35 clips thân 206f + 27f genki_fx đơn điệu 6->192px đủ tia tụ lực, 24/24 Base Lock), Tapion Hero cắt gọn hoàn chỉnh (PIPE-024 · 30 clip thân 136f + 19 clip FX 74f, bỏ 4 clip thân & 1 clip FX dư, Antamina khóa hướng vòng cung, tầm K70E 1175px, PK Tàn Sát), Đấu Trường Cell Solo PvP 1-view K70E 2400x1080 (sàn 6 điểm rắn, 2 cột z=80 không va chạm, 0 quái, nút chuyển map nhanh), dọn sạch review/tapion_demo/, tapion/, Genki/, work/ và ảnh mẫu gốc; kiểm định độc lập bằng QA subagent trước khi push CI/CD 4 nền tảng."
+      },
+      {
+        "version": "0.20.0",
+        "date": "2026-11-28T09:15:01Z",
+        "summary": "Chốt chính thức v0.20.0: Tối ưu tải CPU/GPU & nhiệt độ Redmi K70E (-72.1% Draw Calls/s, -77.5% Primitives/s, max_fps=60, LRN-149), chuỗi bản đồ Núi Teinan <-> Sườn núi Teinan v9 (4800x1350, 11 bậc rắn 2 chiều, cổng kính mờ 26px chạm thân, giữ SSJ1 qua map, sông sỏi 740px + 13f nước bắn + waterfall_river.tres ngọc bích kèm hoạt ảnh sương mù 2 pha C∞ tại điểm nối thác-sông & 2 mặt bên hông vách đá, tán thông z=-15 nguyên vẹn, LRN-150..159), sửa lớp Shenron trên thanh HP/Mana & UI, khóa quy tắc sinh ảnh Codex CLI và cập nhật CI/CD 4 nền tảng."
+      },
+      {
+        "version": "0.21.0",
+        "date": "2026-12-01T08:13:48Z",
+        "summary": "Chốt chính thức v0.21.0: (1) Tái cấu trúc Hiến pháp AGENTS.md (<=13KB) <-> pipelines.md, dọn sạch di sản 8A (1,426 file godot-sprite3d/aseprite, proxy SkillAnimator2D, 39 script 1 lần, file tạm/nháp), tách 5 module runtime dưới scenes/runtime/, chuẩn hóa SSOT assets/config/character_balance.json + Tab 3 Chỉ Số Nhân Vật trên localhost:8080, và hệ thống bản đồ Data-Driven assets/maps/world_registry.json đồng bộ Client <-> Headless Server <-> Cloudflare ZoneRoomDO; (2) Chốt chính thức Map 3 Bờ sông Teinan (địa hình hữu cơ bám line đỏ, vá dead-zone đỉnh gò TerrainGeometry CREST_LIP_STEP_PX=14, tối ưu tải Web -61.2% + CacheStorage dr7-godot-hash-v1); (3) Chốt chính thức Map 4 Ngoại ô thành phố (4800x1350 phẳng y=878, lối đi Map 6 tái tạo theo đúng tile mặt đất ground_tileset.png: đất cát vàng #ddcc81 + phiến đá bước xám kem #c2c0ac + cỏ xanh tự nhiên), chuẩn Header chuyển map kính mờ nổi trên cao chỉ hiện khi <=20px + khóa bấm khi ẩn + mũi tên polygon vector (AGENTS.md Điều 7.3, LRN-160..168); đồng bộ đóng gói 4 nền tảng Web/APK/IPA/Windows & CI/CD main."
+      },
+      {
+        "version": "0.22.0",
+        "date": "2026-12-02T06:24:16Z",
+        "summary": "Chốt chính thức v0.22.0: (1) Map 5 Thành phố Capsule (capsule_city, approved_official, 7200x1350 Khu Hòa Bình 0 quái/PK): mặt cắt rời đủ 6 bậc cầu thang gạch đỏ cong (946->937->928->918->909->899->889 + 6 STEPS, bổ sung bậc cuối 1414..1442 & bậc trên cùng 2006..2030, đi lên/xuống 0.00px sai số, chặn LOS & bóng tiếp xúc đủ từng bậc, LRN-170), cho phép Son Goku bật/tắt biến hình SSJ1 trong Khu Hòa Bình (khóa 100% kỹ năng/đòn đánh/boss/PK), 7 làn xe bay AmbientTrafficLayer (1 Draw Call atlas Nearest), header chuyển map dưới vỉa hè <=20px và đồng bộ 1:1 world_registry.json <-> Headless Server <-> Cloudflare ZoneRoomDO; (2) Triệt lỗi nhảy/bay chạm cổng nhánh giữa map tự chuyển cảnh (MapPortalController.gd + AGENTS.md Điều 7.3 + pipelines.md [PIPE-MAP] §5, LRN-169); (3) Phẫu thuật triệt 100% lem hiệu ứng nước lên tảng đá khô bờ trái Map 2 Sườn núi Teinan (bãi bỏ 44 đảo nước cô lập, khóa 1 thành phần sông liên thông + cắt water_ankle_rim theo đúng mép nước thật, bảo toàn 100% SHA-256 ảnh nền/tán thông/thác/sương mù v9/11 bậc, atlas gọn 9.73->8.78MB, LRN-171); (4) Dọn sạch toàn bộ ảnh nháp/feedback root & work/capsule_city_demo/, nâng SemVer v0.22.0 đồng bộ 4 nền tảng Web/APK/IPA/Windows & CI/CD main."
+      },
+      {
+        "version": "0.23.0",
+        "date": "2026-12-03T08:24:33Z",
+        "summary": "Chốt chính thức v0.23.0: Map 6 Trung tâm phía tây (capsule_city_center, nhà thi đấu & cổng Đại hội vỏ kính Capsule gắn logo Oni), đổi tên đồng bộ Trung tâm thành phố Capsule <-> Trung tâm phía tây, loader Web Range 206."
+      },
+      {
+        "version": "0.24.0",
+        "date": "2026-12-05T03:28:00Z",
+        "summary": "Chốt chính thức v0.24.0: (1) Cụm Đại hội Võ thuật (budokai_lobby 10 khu, budokai_arena 10 khu + khán đài VIP 10+10, cơ chế Thua/Thắng tự rời sàn về Sảnh chờ & ngủ đông khu trống, lịch giải chính thức giữ pending chờ test nhiều người chơi) và 3 NPC Native 1px (npc_ghi_danh 6f vòng lặp ghi sổ mượt sha=b226b363e1d3, npc_satan 7f cười kéo dài sha=24d9e6938d12, npc_blv 12f@200ms sha=4268d98715e0); (2) Chuẩn hóa `[PIPE-UI]` 3 mốc concept qua Codex CLI 0đ (12 PNG Table/Panel giấy da & gỗ `image copy 11`, 16 System Icons `128x128` `image copy 12`, 26 Monochrome Skill Icons `128x128` `image copy 13` cho Goku/Tapion/dùng chung), HUD chính siêu tối giản (`Open Menu` + `Analog 1/6` + `Skill`), Menu 15 icon có Avatar nhân vật xóa phông nổi bật trên Header, bảng `Map` cuộn giấy ZONES & `Debuging` gom toàn bộ công cụ test/mod, thuật toán Analog `1/6` Dynamic Floating bám tay; (3) Sửa dứt điểm 6 lỗi logic/nợ kỹ thuật sau tổng kiểm toán (chống soft-lock ẩn HUD, phân khu đúng theo world_registry trên Map modal, hiển thị tên Tapion trong Bảng đấu, đóng modal chồng & ESC, chọn pose idle đẹp cho Avatar xóa phông, loại trừ `assets/*/*/*/source/*`), dọn sạch 169.2 MB rác (`work/`, `review/npc_*`, 14 ảnh tạm root), đồng bộ SemVer 5 file và pass 100% `./loop.sh test` + `test_worker_do_parity.mjs` + Web export."
+      },
+      {
+        "version": "0.25.0",
+        "date": "2026-12-05T06:03:02Z",
+        "summary": "Chốt chính thức Map Sau lưng thành phố (city_back_alley, 3600x1350, approved_official): mở rộng +1200px đầu trái chuyển tiếp nắng sáng từ Trung tâm phía tây sang hẻm tối (0% vết nối, vá sạch lem vỉa đỏ-trắng), hiệu ứng khói cống bốc mùi động AmbientSmokeLayer (1 Draw Call, 6 sprite Nearest 100% alpha, 14 luồng khói), cổng nhánh giữa map Bãi rác phía tây (⬆ click-only <=20px @wx=3115) mở ra hậu cảnh bãi rác trên con sông bẩn thỉu, map chiến đấu 0 quái (20 khu x 20 người/khu + ngủ đông khu trống), nâng cấp ScrollContainer cho WorldMapModal 10+ map & đồng bộ 1:1 Client/Server/Worker DO."
+      },
+      {
+        "version": "0.26.0",
+        "date": "2026-12-05T08:58:32Z",
+        "summary": "Chốt chính thức Map chiến đấu Bãi rác phía tây (west_junkyard, 4800x2700 cao gấp đôi, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống): 2 bề mặt tương tác gồm đáy kênh nước bẩn (TiledWaterAnimLayer 8f C∞ + ankle rim z=31 không gạch đứt + 13f bùn bắn + 30 rác trôi FloatingDebrisLayer 2 làn + 12 luồng khói cống AmbientSmokeLayer) và 16 bục khung lưới thép vật thể rắn 4 chiều (ModularPlatformLayer 5 mảnh 1024x128 linear_mipmap chống nhấp nháy, đúng 2 bản lề tường đầu-cuối/bục, đầu gãy solid_inset=32px + FOOT_EDGE_PAD=4px triệt lỗi lơ lửng mép gãy, lưới thép sát mép 0px hai cổng chuyển cảnh tầng trên), cổng 2 chiều LIVE Sau lưng thành phố <-> Bãi rác phía tây và 2 cổng mép phải phân tầng (extra_edges: tầng trên Vùng đá xanh @y=940 & đáy kênh Hạ lưu cống ngầm @y=2220); dọn sạch work/west_junkyard_demo/, ảnh feedback root & nguồn bridge thừa, nâng SemVer v0.26.0 đồng bộ 4 nền tảng."
+      },
+      {
+        "version": "0.27.0",
+        "date": "2026-12-07T01:33:53Z",
+        "summary": "Chốt chính thức Map chiến đấu Hạ lưu cống ngầm (lower_sewer, 3600x1350 giống hệt Sau lưng thành phố, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống): ghép 2 tấm Codex CLI 1536x1024 với overlap=342px (dy=0px, seam_col_diff_mae=5.752, WebP Q=0.90), lối vòm song sắt gãy mở từ đáy kênh Bãi rác phía tây vào lòng hầm cống ngầm mái vòm bê tông có 4 đèn bảo trì vàng cam, 3 họng cống nhánh & buồng cửa xả hạ lưu sâu có bánh răng tời xích; mặt nước cống tương tác (bed_y=889, waterline_y=734, TiledWaterAnimLayer 8f C∞ bán trong suốt 0.48..0.64 giữ phản chiếu đèn + ankle rim z=31 không gạch đứt + 13f bùn bắn + 20 rác trôi FloatingDebrisLayer 2 làn + 10 luồng khói cống AmbientSmokeLayer); nối 2 chiều LIVE với cổng dưới-phải đáy kênh Bãi rác phía tây (extra_edges:right_canal_lower @y=2220); dọn sạch work/lower_sewer_demo/, đồng bộ SemVer v0.27.0 toàn stack & 4 nền tảng."
+      },
+      {
+        "version": "0.28.0",
+        "date": "2026-12-07T04:19:45Z",
+        "summary": "Chốt chính thức Map chiến đấu Trạm biến áp (power_substation, 5400x1900 = 3600 khu Trạm biến áp + 1800 (+1/2) khu hố nổ & hoang tàn chiến tranh, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống): 3 tấm Codex CLI ghép DP min-cut 0-seam (crater_seam_col_diff_mae=4.524, WebP Q=0.90), 5 rào sắt gãy SOLID 4 chiều kích thước biến thiên (0 magenta pockets/spill), 15 khối tile xà/mái nghiêng rắn 2 mặt không dư khối (9 đoạn phủ đủ 5 giàn/tháp Trạm biến áp + 6 đoạn phủ 4 mái/sân thượng bê tông khu hoang tàn Kaisa), hố vụ nổ bán kính 500px / sâu 500px (wx=3520..4610, wy=889->1389) đi bộ mượt 2 chiều qua walkable floor_profile, 14 luồng khói tro nhẹ hậu vụ nổ (6 sprite Codex CLI), 10 điểm sét điện cao áp (6 sprite Codex CLI), hệ mưa tuần hoàn chu kỳ hằng 1200x1080 đồng đều toàn map không bắn ngược (50 hạt/ô + 68 vòng nước bề mặt), nối 2 chiều LIVE với cổng trên-phải Bãi rác phía tây (@y=940) và cổng pending mép phải Thị trấn Kaisa; dọn sạch work/power_substation_demo/ & ảnh feedback root, ghi LRN-187/188, đồng bộ SemVer v0.28.0 toàn stack & 4 nền tảng."
+      },
+      {
+        "version": "0.29.0",
+        "date": "2026-12-07T10:26:39Z",
+        "summary": "Chốt chính thức Map chiến đấu Thị trấn Kaisa (kaisa_town, 4800x1350, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống): 3 tấm Codex CLI + 3 bước phẫu thuật v6 ghép DP min-cut 0-seam (left_substation_lock_diff_px=0.0, seam MAEs 3.483/3.083/3.504, WebP Q=0.90), 3 tòa nhà cao tầng đổ rắn khép kín solid_polygon trong TerrainGeometry.gd (chặn đi bộ/bay/đạn Cyrus-Beck 0px dư khối, chống kẹt góc mọi chiều cho Tapion/Goku, mặt mái 2.5D khít giày: Tòa #1 chạm sàn y=889..905, Tòa #2 y=596..622, Tòa #3 y=696..710), 3 hố vụ nổ sâu đi bộ 2 chiều (157/183/163px, mép Hố #2 chuẩn x=1860), 10 vật trang trí cây cháy/xe lật (ForegroundPropsLayer linear_mipmap 100% bám nền phẳng, 0 bay/đè cột đèn/lan can/miệng hố), 12 điểm lửa shader FBM 60FPS + 3 hố cháy tàn dư (AmbientFireShader), 6 ổ sấm chớp mây đen 1 Draw Call (AmbientLightningShader), 16 luồng khói chiến trường (AmbientSmokeLayer), 0 mưa, nối 2 chiều LIVE với mép phải Trạm biến áp (@(4960,889) <-> @(-100,889)); dọn sạch work/kaisa_town_*, 9 ảnh feedback root + .import & 10 ảnh nguồn nháp v1/v2, ghi LRN-189..193, đồng bộ SemVer v0.29.0 toàn stack & 4 nền tảng."
+      },
+      {
+        "version": "0.30.0",
+        "date": "2026-12-10T01:35:46Z",
+        "summary": "Chốt chính thức Map chiến đấu Phía tây thị trấn Kaisa (west_kaisa_town, 5760x1350, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống) & gói gia cố nền tảng Plan A + Batch 2: toàn cảnh 4 tấm Codex CLI 0đ ghép DP min-cut 0-seam (dy=0, seam MAEs 2.618/3.705/0.000, WebP Q=0.90) với chuyển cảnh tự nhiên Thành phố → Vịnh biển → Đường kè đá có bậc thang + nhịp cầu gãy → 6 trụ đá ngầm ~2× Goku ở biển Lớp 2; mặt sàn khớp <1px line đỏ (bờ tây wy=830, Hố #1 wy=904, Hố #2 wy=942, Hố #3 wy=974), bầu trời overcast trái hài hòa, 5 tòa nhà đổ rắn khép kín solid_polygon (wk_bldg1..5), 4 prop overcast bám cát phẳng, 6 cây dừa ven biển với 9 nguồn lửa GPU live 60FPS (0 lửa tĩnh) + 14 luồng khói than + hiệu ứng Gió cát -5% (AmbientSandstormLayer/Shader), nối 2 chiều LIVE với Thị trấn Kaisa (@(4505,889) <-> @(-140,830)); kèm vá nền tảng Plan A/Batch 2 (Budokai forfeit+hibernation, LOS solid_polygon/atomic mana, cap 20/khu, WorldMapModal scroll ngang 15-35 map, chống rò rỉ WEBGL_lose_context); dọn sạch work/ (v1..v8), 7 ảnh feedback root + .import & 26 ảnh nháp source/ sau audit 0 tham chiếu, ghi LRN-194..203, đồng bộ SemVer v0.30.0 toàn stack & 4 nền tảng."
       }
     ],
     "genre": "2D Dragon Ball Real-Time Mass Action / RPG",
@@ -123,7 +198,7 @@
       "iOS Mobile (.ipa)",
       "Web Compatibility Sandbox (localhost:8080)"
     ],
-    "backend": "Pha 1 (0d): Supabase (JWT Auth + ghi Postgres theo lo) + Cloudflare Free Proxy/WAF (chan IP VN/JP) + Godot Headless WebSocket Server (wss:// 443); Pha 2: Rust Core Server (engines/rust_combat_sim) tren VPS (ADR-0001)",
+    "backend": "Pha 1 (0d): Supabase (JWT Auth bat buoc xac thuc Gmail 100% tai khoan + ghi Postgres theo lo) + Cloudflare Free Proxy/WAF (JP chan cung 100% tim kiem/tai ve/Client/Server; VN chan tim kiem & tai ve nhung mo Client/Server) + Godot Headless WebSocket Server (wss:// 443); Pha 2: Rust Core Server (engines/rust_combat_sim) tren VPS (ADR-0001)",
     "engine_evaluation": {
       "status": "approved_phased_roadmap_adr_0001",
       "phase_1": "Godot 4.7.2 GDScript (GL Compatibility, Combined 1-Layer) Client + Godot Headless WebSocket Server + Supabase Auth/DB + Cloudflare WAF/Proxy (0d, <=50 thuc the/khu)",
@@ -134,6 +209,25 @@
     "supported_agents": [
       "Antigravity CLI (agy)",
       "OpenAI Codex CLI (codex)"
+    ],
+    "media_generation_architecture": {
+      "status": "locked_owner_rule_2026_11_28",
+      "image_route": "local:codex-cli (codex exec -> image_gen)",
+      "entrypoint": "python3 .agents/skills/generate2dmedia/scripts/route_media.py image --route codex-cli",
+      "cost_model": "0d API (uses signed-in OpenAI Codex CLI subscription quota)",
+      "prohibited_fallbacks": "Do not substitute code-drawn PIL/SVG (codeart2d) or external host subagent image-generator unless explicitly instructed by Owner."
+    },
+    "releases": [
+      {
+        "version": "0.23.0",
+        "date": "2026-12-03T08:24:33Z",
+        "summary": "Chốt chính thức v0.23.0: (1) Map 6 Trung tâm phía tây (capsule_city_center, approved_official, 4800x1350 Khu Hòa Bình wy=889.0, 0 quái/PK, 0 cột đèn, 7 làn xe bay 1 Draw Call, nén WebP Q=0.90 .ctex 1.8MB): nhà thi đấu & cổng Đại hội võ thuật hiện đại mái vòm kính Capsule gắn logo mặt nạ quỷ Oni có sừng chuẩn Dragon Ball (trục đối xứng wx=2870.0, header_elev_px=264.0 lộ trọn logo Oni, click-only <=20px), giữ nguyên 100% lối đi vào lát đá & hàng cây dừa chuẩn, thêm tòa báo danh hiện đại quầy mở trống bên phải kèm logo Oni đồng bộ, logo hiệu quần áo Dragon Ball ở tòa nhà trái, nối liền cầu monorail, khu đô thị sau lưng thành phố bên phải, giảm -15.2% độ rực màu đồng bộ và sửa sạch 100% dải gạch đáy sắc nét DP min-cut; (2) Đổi tên hiển thị đồng bộ toàn stack: capsule_city -> Trung tâm thành phố Capsule, capsule_city_center -> Trung tâm phía tây, đồng bộ world_registry.json <-> Headless Server <-> Cloudflare ZoneRoomDO, nới max_w header 420-424px chống cắt chữ, z_index cổng 85 > 80 và bổ sung module ForegroundPropsLayer.gd (LRN-172); (3) Nâng cấp loader Godot Web trên tools/preview/server.py (RFC 7233 HTTP Range 206, song song 4x2 MiB + 5x retry + fallback HEAD, timeout 180s, bỏ preload 13 atlas Tab 1, LRN-173) và xử lý sạch toàn bộ nợ kỹ thuật sau kiểm toán (xóa biến chết bgUrlSet trong app.js, gọn source/ 50MB->9.6MB, xóa /work & ảnh nháp root); (4) Đồng bộ SemVer v0.23.0 (VERSION, project.godot, Cargo.toml/Cargo.lock, export_presets.cfg code=7, state.json), pass 100% ./loop.sh test, test_worker_do_parity.mjs và đồng bộ phát hành."
+      },
+      {
+        "version": "0.24.0",
+        "date": "2026-12-05T03:28:00Z",
+        "summary": "Chốt chính thức v0.24.0: Cụm Đại hội Võ thuật (budokai_lobby, budokai_arena, 3 NPC 1px Ghi danh 6f vòng lặp ghi sổ / Satan 7f / BLV 12f@200ms), quy chuẩn `[PIPE-UI]` 3 mốc concept (11 Parchment & Timber 12 PNG, 12 System Icons 16 PNG, 13 Skill Icons 26 PNG), HUD siêu tối giản + Menu 15 icon Avatar xóa phông trên Header + Map & Debuging modals, Analog 1/6 Dynamic Floating bám tay, sửa 6 lỗi logic sau kiểm toán, dọn sạch 169.2 MB work/review/root temp PNGs, đồng bộ SemVer v0.24.0 (code=8) & biên nhận docs/releases/v0.24.0-release-finalization.json."
+      }
     ]
   },
   "mandatory_files": {
@@ -152,18 +246,20 @@
     "version_file": "VERSION"
   },
   "current_focus": {
-    "active_task_id": "COMBAT-005",
-    "status": "completed",
-    "summary": "Giảm thêm 20% hiệu ứng rung (tướng/quái/boss, HIT_SHAKE_SCALE_MUL=0.80) và 20% lóa sáng trúng đòn (HIT_FLASH_BRIGHTNESS_MUL=0.64, HIT_FLASH_ALPHA_MUL=0.80, draw_hit_impact lum=0.64); đồng bộ Web + APK + localhost",
+    "active_task_id": "v0.30.0-map16-black-beach-demo-v1",
+    "status": "done",
+    "summary": "Dung Map #16 cuoi nhanh tay Bo bien den (black_beach, Demo v1, 4320x1350 = 3/4 west_kaisa_town, local:codex-cli 0d API, DP seam MAEs 4.359/2.044, SHA-256 dbd25bade51d): nua trai cat chuyen vang->cat den am + 7 prop bien (xuong vo, neo gi, luoi rach, xac ca, vo oc/so, phao/thung, 0 hoc hong 100% alpha); nua phai noi bien chuyen sac xanh nhat->xanh dam/den voi song danh bo ra vao 8f + ankle rim + toe nuoc 13f + 6 mom da ngam ran 4 chieu solid_polygon cao thap xen ke (94/241/349/149/301/193px); bau troi xam xit + mua nang hat thoang tam nhin (148 drops/tile, 165 vong nuoc) + co che giam chinh xac 10% TRUOT/MISS dong bo Client<->Server<->Worker DO; cong 2 chieu LIVE Phia tay Kaisa <-> Bo bien den (right=null map cuoi nhanh tay); 5 anh GL3 1920x1080 + web-export + ./loop.sh test (9.14l) + Worker DO (2r) + Frontend E2E PASS exit 0",
     "next_steps_summary": [
-      "11/11 nhân vật đã hoàn thiện & chốt trên main; sẵn sàng nhận concept/sheet nhân vật, item hoặc map mới từ Owner."
+      "Sẵn sàng nhận yêu cầu map kế tiếp (VD: map biển đá ngầm nối tiếp sau Phía tây thị trấn Kaisa, Nhà Son Goku / Map 7, hoặc tính năng trong 15 icon Danh mục hệ thống).",
+      "Ghi chú PENDING theo chốt Owner: cơ chế chia nhánh & lịch vận hành Đại hội chính thức chờ đợt test nhiều player; xác thực Gmail 100% & WAF GeoIP JP/VN chờ mốc Pre-Beta."
     ],
     "review_artifacts": [
-      "assets/floating_camera/owner_approval.json",
-      "docs/characters/floating-camera-70x74-qa.json",
-      "docs/releases/v0.16.0-release-finalization.json",
-      "scenes/FloatingCamera.tscn",
-      "scenes/FloatingCameraFighter2D.gd"
+      "docs/releases/v0.30.0-release-finalization.json",
+      "assets/maps/west_kaisa_town/arena-stage.json",
+      "assets/maps/west_kaisa_town/terrain.json",
+      "assets/maps/world_registry.json",
+      "pipelines.md",
+      "lerning.md"
     ],
     "preview_url": "http://localhost:8080/?tab=arena"
   },
@@ -1081,6 +1177,780 @@
       "timestamp": "2026-11-17T12:28:56Z",
       "status": "completed",
       "summary": "Giảm thêm 20% hiệu ứng rung (tướng/quái/boss, HIT_SHAKE_SCALE_MUL=0.80) và 20% lóa sáng trúng đòn (HIT_FLASH_BRIGHTNESS_MUL=0.64, HIT_FLASH_ALPHA_MUL=0.80, draw_hit_impact lum=0.64); đồng bộ Web + APK + localhost"
+    },
+    {
+      "id": "LOCAL-001",
+      "timestamp": "2026-11-18T06:01:46Z",
+      "status": "completed",
+      "summary": "Khởi chạy preview localhost:8080; HTTP GET / trả 200."
+    },
+    {
+      "id": "MAP-RIVER-EXTENSION",
+      "timestamp": "2026-11-18T07:31:00Z",
+      "status": "human_test_pending",
+      "summary": "Review map +1800px, hai bậc X4877/X5643, 2 quái bộ + 2 quái bay, 3 cây tiền cảnh; Godot Web/APK export và ./loop.sh test exit 0; chờ Owner xem seam trên K70E."
+    },
+    {
+      "id": "MAP-STEP-EDGE-FIX",
+      "timestamp": "2026-11-18T09:31:44Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Hoan thien review map noi sau mat san combined-depth-review.png (hieu chuan duong noi x=4800), 3 cay tren dai co sau X4940/5420/6050 khong cat tan/choi, va HUD MobileActionPad theo image copy 8.png (analog, nut hanh dong vector + vong xanh, mini-map khong de nut); dong bo Godot Web + Android APK cho Owner Human Test."
+    },
+    {
+      "id": "MAP-STEP-CLIFF-TREES-FX",
+      "timestamp": "2026-11-18T11:08:46Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Chuan hoa mat cat 2.5D 4 bac (wall_x=[2876,3724,4778,5582] + wall_pad<=48 + truot mep roi), xuat planted-trees-review.png co re cam dat cho 3 cay, xoa mini-map WorldPositionMap, giam 40% tuong phan hit-flash/blink (0.60) va nang cap FX va cham danh thuong (melee) & danh nang (heavy); dong bo Web + APK + localhost:8080 cho Owner Human Test."
+    },
+    {
+      "id": "MAP-TREE-REPOSITION",
+      "timestamp": "2026-11-18T11:37:01Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Dua cay #1 len buc trai cach mat cat bac 3 ~30px (X=4695), ha toan bo 3 cay xuong +20px (Y=[828,888,954]) va dong bo Web + APK + localhost:8080."
+    },
+    {
+      "id": "MAP-TREE-CANOPY-PLUS30",
+      "timestamp": "2026-11-18T11:48:19Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Tang kich thuoc tan la cua ca 3 cay len +30% trong planted-trees-review.png (2027x1088, chuyen tiep muot ve than/re 1.0x), cap nhat ArenaSandbox + test_arena_sandbox + dong bo Web, APK & localhost:8080."
+    },
+    {
+      "id": "DAMAGE-POPUP-PLUS20",
+      "timestamp": "2026-11-18T12:21:03Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Tang kich thuoc diem sat thuong noi them 20% (FLOATING_DAMAGE_FONT_SIZE=24/outline=5 trong OverheadBarsDraw.gd va 26px trong tools/preview/index.html), cap nhat test & dong bo Web, APK, localhost:8080."
+    },
+    {
+      "id": "MONSTER-RESPAWN-12S",
+      "timestamp": "2026-11-18T12:39:17Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Tang thoi gian quai hoi sinh trong FieldCombatManager.gd tu 7.0s len 12.0s (RESPAWN_MONSTER_DELAY_S=12.0), cap nhat test_arena_sandbox.gd va dong bo Web + APK."
+    },
+    {
+      "id": "BOSS-DRUM-MAP-EVENT",
+      "timestamp": "2026-11-18T12:58:03Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Cấu hình Boss Map Drum: đếm 5' (300s) khi có Tướng Player trong map, hồi sinh 30' (1800s) sau KO; HP=5000, Stamina=200, light_dmg=120, power_dmg=220, scale=2.5, Z=30; tên Drum màu đỏ + thanh máu đỏ 152x17px; teleport đến cạnh Tướng khi xuất hiện & tấn công/truy đuổi toàn map bằng UtilityAI; drop Ngọc Rồng 100%; nút ⚡ Gọi Boss Drum trong Sân Tập."
+    },
+    {
+      "id": "SERVER-AUTO-GODOT-WEB",
+      "timestamp": "2026-11-19T01:05:21Z",
+      "status": "completed",
+      "summary": "Thiết lập mặc định mỗi lần khởi chạy server (./loop.sh serve / tools/preview/server.py) tự kiểm tra và tải Godot 4.7.2 + Export Templates (--with-templates) + xuất build/web/index.html để luôn mở được Godot Web thật; bổ sung /api/godot-web-status, auto-poll bật khung Godot Web trên index.html, build/.gdignore và unit test; cài Android SDK + build đồng bộ Web & APK 99.3MB."
+    },
+    {
+      "id": "AUDIT-FIX-PACK-1-TO-4",
+      "timestamp": "2026-11-19T03:31:42Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Hoàn tất Gói 1+2+3+4: backup tag/branch pre-cleanup; sửa trọn bộ A1-A14 (Boss Drum no-leak/full-map AI/shadow/HUD click-through, Drum KO hold, Chilopoda 1 fireball + burrow clamp, Mobile Multi-Touch Analog, Z-index stacking, DragonBall prune/roll, attack_heavy + dynamic FX, FX cache, 4-step ruler, WebSocket first-frame auth); chốt map 4 bậc & cây tiền cảnh sang assets/maps/rocky_plateau/ và dọn review/rocky_plateau_extension/; tối ưu APK 99.3MB->49MB & Web .pck 45.2MB->22MB; thêm preset iOS + PWA Safari + workflow build-ios-ipa.yml; nâng độ sáng hit-flash +40%; cài numpy/Pillow/scipy + script tools/infra/install_cloud_clis.sh (supabase 3.2.0, wrangler 4.165.0); đề xuất ADR-0002 thanh toán tự động; full ./loop.sh test PASS 100%."
+    },
+    {
+      "id": "IOS-SIDELOAD-I18N-CONFIG",
+      "timestamp": "2026-11-19T04:39:22Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Cấu hình đầy đủ Sideloadly / AltStore / SideStore (tools/ios/generate_altstore_source.py, tools/ios/repack_ios_pck.sh, docs/ios/sideload-and-testflight-setup.md, cập nhật .github/workflows/build-ios-ipa.yml hỗ trợ altstore-source.json + GitHub Pre-Release & sẵn sàng TestFlight Internal/External); chốt gói 5 ngôn ngữ chuẩn (en mặc định chỉ đổi trong Cài đặt, zh-CN, vi, es, pt-BR) tại assets/i18n/languages.json; cập nhật ADR-0002 (PENDING) chỉ dùng PayPal & ví quốc tế, loại cổng thanh toán VN."
+    },
+    {
+      "id": "FLEX-IOS-SYNC-AND-GEO-GMAIL-POLICY",
+      "timestamp": "2026-11-19T05:03:16Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Bỏ khóa cứng TestFlight trong build-ios-ipa.yml (hỗ trợ unsigned_sideload / signed_adhoc_ota / signed_appstore_testflight + cache Godot tiết kiệm phút macOS); chuẩn hóa 1 lệnh ./loop.sh build-all & ./loop.sh ios-repack đồng bộ Web + APK + IPA ngay trên localhost:8080 (thêm nút 🍎 Tải IPA iOS, /api/download-ios-unsigned.ipa, /api/ios-altstore-source.json); cập nhật AGENTS.md Điều 4, ADR-0001 & state.json (JP chặn cứng 100% tìm kiếm/tải về/Client/Server; VN chặn tìm kiếm & tải về nhưng mở Client/Server; bắt buộc xác thực Gmail 100% tài khoản)."
+    },
+    {
+      "id": "AUDIT-FIXES-BATCH-1-2-3",
+      "timestamp": "2026-11-19T07:18:28Z",
+      "status": "completed",
+      "summary": "Giữ kết quả ba đợt audit. Sửa bổ sung Field Mode để Chilopoda dùng burrow dưới ngưỡng cận chiến 50 px và power_up ở xa trong vùng aggro. Regression hai khoảng hở và toàn bộ ./loop.sh test đạt exit 0 (82 Python/JS-WASM, 12 Godot Headless, 2 OpenGL3, 3 Rust)."
+    },
+    {
+      "id": "AUDIT-V016-BUILD-RECOVERY",
+      "timestamp": "2026-11-19T07:18:29Z",
+      "status": "pending_owner_k70e_human_test",
+      "summary": "Backup f52fc15 đã xác minh trên origin/main. Web và APK v0.16.0 build thành công. Chromium chạy Godot Web tại localhost:8080, APK được apksigner xác minh và 9 tài nguyên trùng SHA-256 giữa Web, APK và pack iOS. Chưa có IPA nền, workflow unsigned trả HTTP 403 Resource not accessible by integration. ADB chưa thấy K70E."
+    },
+    {
+      "id": "CHILOPODA-RANGE-IOS-XCODE",
+      "timestamp": "2026-11-19T07:48:26Z",
+      "status": "pending_owner_k70e_human_test",
+      "summary": "Owner chọn Chilopoda gần power_up, xa burrow áp sát. ./loop.sh test đủ suite exit 0. Web/APK v0.16.0 đã rebuild, Chromium chạy Godot Web và chữ ký APK hợp lệ. Workflow macOS 44481956784 trên fix/ios-xcode-export e879602 đã pass export Team ID và archive unsigned. Đã kiểm SHA của IPA nền, repack workspace và xác minh Mach-O, bundle ID, version và PCK. 10 tài nguyên khớp SHA giữa Web/APK/IPA. Chờ Owner test trực tiếp trên K70E và iOS."
+    },
+    {
+      "id": "SYSTEM-LOGIC-REVIEW-V016",
+      "timestamp": "2026-11-19T08:06:18Z",
+      "status": "completed",
+      "summary": "Rà soát logic workspace v0.16.0, chỉ báo cáo không sửa gameplay. ./loop.sh test exit 0 đủ suite. Probe tái hiện power_up mất 100 Mana khi bị teleport ghi đè, segment qua mép địa hình bị bỏ lọt, snapshot tick 19 đè tick 20 và đổi khu offline xóa state. Transport/locale chưa nối đủ runtime. QA K70E/iOS thực và đo frame time còn chờ Owner."
+    },
+    {
+      "id": "ALPHA-LOGIN-CLOUDFLARE-HANDOFF",
+      "timestamp": "2026-11-19T08:53:15Z",
+      "status": "completed",
+      "summary": "Đã viết docs/alpha-login-cloudflare-handoff.md, làm rõ báo cáo Drum/va chạm và chia đợt fix, login hai tài khoản, splash/loading, Wrangler, host Godot Headless, đóng gói và nghiệm thu. Chưa sửa code hay deploy."
+    },
+    {
+      "id": "ALPHA-LOCAL-TEST-CREDENTIALS",
+      "timestamp": "2026-11-19T08:55:47Z",
+      "status": "completed",
+      "summary": "Đã cập nhật hai mật khẩu test trong .env cục bộ theo yêu cầu Owner và ghi chú bàn giao. Chưa provision hoặc đổi tài khoản trên Supabase."
+    },
+    {
+      "id": "ALPHA-4-PHASE-ROLLOUT",
+      "timestamp": "2026-11-19T09:43:18Z",
+      "status": "completed",
+      "summary": "Hoàn tất đủ 4 đợt theo docs/alpha-login-cloudflare-handoff.md: (1) Sửa lỗi trừ oan 100 Mana hàng chờ Drum và giao cắt địa hình liên tục terrain_blocks_segment + bảo vệ .env/ảnh root; (2) Thêm AppStartup, Boot Splash, LoginScreen kính mờ viền bạc (cover không dải đen) và DragonBallLoadingOverlay 7 sao 1->7->1; (3) Provision 2 tài khoản staging Supabase (vinhadmin=Vinh, thaiadmin=Thái, mặc định Drum), siết ZoneClientSync/WebSocketTransport, dựng Godot 4.7.2 Headless Server thật (PvP 2 Drum + PvE quái + đổi khu + reconnect) pass E2E 2 client; (4) Build 1:1 Web/APK/IPA unsigned, tạo R2 dr7-alpha-artifacts đẩy toàn bộ binary >25MiB và deploy Worker https://dr7-alpha-staging.hem-tra.workers.dev, đối chiếu 100% SHA-256 tải thật và live /api/alpha/login (GODOT_WS_ORIGIN chờ host/tunnel public, không dùng mock)."
+    },
+    {
+      "id": "ALPHA-LOGIN-BG-AND-WSS-FIX",
+      "timestamp": "2026-11-19T10:03:08Z",
+      "status": "completed",
+      "summary": "Đã sửa dứt điểm 2 lỗi Owner báo: (1) Sửa LoginScreen/DragonBallLoadingOverlay/AppStartup đồng bộ kích thước viewport dưới CanvasLayer + lọc safe_area cho mobile (xác minh render OpenGL3 hiện trọn ảnh nền cover + panel kính mờ chính giữa, thêm regression vào test_alpha_login_and_sync.gd); (2) Kích hoạt Cloudflare Free SQLite Durable Object ZoneRoomDO làm staging relay /ws (minh bạch ws_backend=cloudflare_do_staging_relay khi chưa gắn GODOT_WS_ORIGIN), rebuild 1:1 Web/APK/IPA, đẩy R2 & deploy Worker, xác minh thực tế AppStartup đăng nhập thật vào Arena và 2 client Vinh & Thái PvP/PvE qua wss://dr7-alpha-staging.hem-tra.workers.dev/ws."
+    },
+    {
+      "id": "ALPHA-SUPABASE-PWD-FORMAT-FIX",
+      "timestamp": "2026-11-19T10:13:32Z",
+      "status": "completed",
+      "summary": "Đã sửa lỗi tách định dạng <username>_<password> cho USER_1/USER_2 trong provision_supabase_alpha_users.py và cập nhật lại mật khẩu 6 ký tự chuẩn trên Supabase cho vinhadmin (Vinh) & thaiadmin (Thái); xác minh live /api/alpha/login & AppStartup.tscn vào thẳng Arena (exit 0)."
+    },
+    {
+      "id": "ALPHA-ONLINE-PVE-SYNC-FIX",
+      "timestamp": "2026-11-19T10:45:22Z",
+      "status": "completed",
+      "summary": "Đã sửa dứt điểm 4 lỗi online Field Mode trên bản Cloudflare APK/Web (đánh quái không mất máu, không tăng Mana, Drum không mất máu khi không bất tử, đánh quái chưa chết đã rơi ngọc): đồng bộ 100% 14 slot quái g0..f6 (loài, HP, vùng tuần tra zmin..zmax) giữa FieldCombatManager, ZoneRoomDO và headless_zone_server; chuyển combat_action(power_up) sang đúng lúc cầu điện va chạm; bổ sung player_pve_state đồng bộ HP/KO PvE lên server; chặn snapshot cũ kéo lùi HP/Mana hoặc hồi sinh zombie quái đã chết; build lại 1:1 Web/APK/IPA và đẩy lại R2 + Worker."
+    },
+    {
+      "id": "DEFAULT-HIT-IMPACT-FX",
+      "timestamp": "2026-11-19T13:03:33Z",
+      "status": "completed",
+      "summary": "Tạo gói sprite 7 frame assets/fx/hit_impact/ từ mẫu image copy 2.png (frame đầu gốc + 6 frame bung nổ tan dần, 1 trang 896x128 60Hz Nearest), áp dụng mặc định cho đánh thường (144px) và đánh nặng (216px) trên toàn bộ tướng/quái/boss (hỗ trợ custom override riêng), cập nhật AGENTS.md Điều 7.1, loại image copy 2.png khỏi export_presets.cfg, vượt ./loop.sh test (exit 0), build 1:1 Web/APK/IPA và deploy đồng bộ lên Cloudflare R2 staging"
+    },
+    {
+      "id": "RELEASE-V0.17.0",
+      "timestamp": "2026-11-19T13:58:02Z",
+      "status": "completed",
+      "summary": "Chốt chính thức v0.17.0: đồng bộ SemVer (VERSION/state.json/project.godot/Cargo.toml/export_presets.cfg), triệt lỗi PWA SW cache-first trên Cloudflare staging (/play/v/<pck_hash12>/ + SW tự xóa cache + no-store), kiểm thử full ./loop.sh test & build-all 1:1 Web/APK/IPA, commit + tag v0.17.0 và deploy Cloudflare R2 staging"
+    },
+    {
+      "id": "WALK-TEMPLATE-SSJ-DEMO-V1",
+      "timestamp": "2026-11-20T01:39:11Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Đã học mẫu walk chuẩn 8 pha (image.png: xám=trái/FAR, trắng=phải/NEAR), đọc đầy đủ Hiến pháp AGENTS.md + skills.md + lerning.md + .agents/skills/*, bóc tách giải phẫu trái/phải của mô phỏng cơ thể gốc.png (lưới logic 1x 29x55 từ 1464x387 pitch 5.05x), khóa cứng đầu/tóc/mặt/kích thước/bảng màu Pose 7 và tái tạo 8 frame walk_00..07 (code-drawn do route_media=no-route & image-generator 429 QUOTA_EXHAUSTED). Đóng gói demo review/ssj_blond_walk_demo/ (1 atlas 128x96 Nearest 60Hz, SHA 1775febd..., tách khỏi roster chính thức), ./loop.sh test Governance+82 Python/WASM E2E exit 0 (SKIP Godot4/Shaders/Rust do container chưa có binary), sẵn sàng chờ Owner duyệt frame tại localhost:8080."
+    },
+    {
+      "id": "WALK-SONGOKU-34-BOTH-V1",
+      "timestamp": "2026-11-20T02:26:03Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Đã xác định lỗi lệch góc/thân walk_v2 (khóa nhầm Pose 7 90° + capsule) so với bản tĩnh 3/4 Pose 0, lập Character Identity Lock 8 góc từ Songoku/mô phỏng cơ thể nhiều gốc độ.png (IoU 99.68% với ảnh chuẩn hướng gốc nhìn.png). Xác minh Codex (local CLI) codex-cli 0.171.0 VERIFIED và sinh hoàn chỉnh 2 bộ walk 8 pha góc 3/4 Pose 0 (đảo tay–chân đối xứng 2 nửa chu kỳ khớp image.png) kèm idle_00 nguyên bản: review/songoku_ssj1_walk_demo (SSJ1 tóc vàng, atlas SHA 3278978e...) và review/songoku_base_walk_demo (Base tóc đen, atlas SHA d1827ae5...), 128x96 Nearest 60Hz, alpha cứng 100%, 0 opaque_key_px, 0 pockets, 0 spill. Đã xem filmstrip 3 nền; ./loop.sh test Governance+82 Python/WASM+Godot 4.7.2 Headless (gồm 11 char chính + 2 demo review) exit 0 (SKIP Shaders no-xvfb-run, Rust no-cargo); localhost:8080 HTTP SHA-256 parity khớp 100%, sẵn sàng chờ Owner Human Test."
+    },
+    {
+      "id": "WALK-SONGOKU-34-DUAL-ANCHOR-V4",
+      "timestamp": "2026-11-20T02:45:57Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Hoàn tất walk_v4 Dual-Anchor cho cả Son Goku SSJ1 (SHA 01cf7b2ee9f239a5, 28951B) và Base tóc đen (SHA d5a3f9ae06b9b0af, 24677B) qua Codex (local CLI) codex-cli 0.171.0 sinh từng frame đơn F0..F7 khóa cứng Model 3/4 Pose 0 + Hoạt ảnh walk_v2/image.png. Dual-Anchor QA PASS 100% cả 2 bản: bob=[0,+2,0,-1,0,+2,0,-1] (lệch đối xứng 0px), passing legW=(12,11) SSJ1 / (11,10) Base (khớp walk_v2 12/13), đảo đủ 4 cặp tay-chân đối xứng F0<->F4, F1<->F5, F2<->F6, F3<->F7, 0 opaque_key_px, 0 pockets, 0.0 spill, 100% alpha cứng. Đã duyệt ảnh đối chiếu verify_v4_vs_v2_and_orig.png + 2 filmstrip 3 nền; ./loop.sh test Governance+Python/WASM+Godot 4.7.2 Headless exit 0 (SKIP Shaders/Rust); localhost:8080 HTTP 200 SHA-256 parity khớp 100%, chờ Owner Human Test."
+    },
+    {
+      "id": "WALK-SONGOKU-V5-DRUM-125PX",
+      "timestamp": "2026-11-20T03:12:49Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Hoàn tất walk_v5 chuẩn hóa chiều cao đúng bằng Drum (125px @ default_scale=1.0, 1px gameplay native trên canvas 192x160 anchor [96,144], Nearest, 60Hz) cho cả 2 bản: (1) SSJ1 (SHA 38db011ca1fd9347, 112376B): khóa đầu/thân toàn bộ F0..F7 về đúng chuẩn Frame #3 (head_w=[58,59,59,59,60,59,59,59] khớp idle_00 61x125, triệt tiêu hoàn toàn lỗi phình Frame #3), Sobel idle 214.2 / walk 198.3..251.0 (sát mốc T-rex 245.516), single_px_run>=0.9763, alpha 100%, key=0, spill=0.0; (2) Base tóc đen (SHA 70aa54cfe2088c16, 115778B): chỉnh lại dáng tóc đen xòe rộng thấp & thân mập chuẩn qua Codex CLI (base_v5_take1) khớp 1:1 với 01.trạng thái tĩnh idle_00 (73x125, walk head_w=[73,72,73,73,73,73,73,73] lệch tối đa 1px, không còn bị bóp nhỏ hay cao hơn idle), Sobel idle 106.7 / walk 107.1..151.6, single_px_run>=0.9533, alpha 100%, key=0, spill=0.0011. Đã xem verify_v5_drum_height_both.png + 2 filmstrip 3 nền; ./loop.sh test Governance+Python/WASM+Godot 4.7.2 Headless exit 0 (SKIP Shaders/Rust); localhost:8080 HTTP 200 SHA-256 parity khớp 100%, chờ Owner Human Test."
+    },
+    {
+      "id": "WALK-SONGOKU-V6-ARM-AND-BASE-PIXEL-LOCK",
+      "timestamp": "2026-11-20T03:36:34Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Hoan thien walk_v6 cho ca Son Goku SSJ1 (atlas sha256=7e460affb575121f, idle=61x125, walk_hw=[59,58,59,59,60,59,59,59] spread=2px, idle_Sobel=214.23, walk_Sobel=198.3-257.6, single_px_run>=0.9776) va Son Goku Base (atlas sha256=a2c2b5aa71450d1b, idle=73x125, walk_hw=[67,66,66,66,66,66,66,66] spread=1px, idle_Sobel=106.68, walk_Sobel=84.1-157.5, single_px_run>=0.9533) qua Codex (local CLI 0.171.0). Sua logic canh tay trai danh sau F0-F1 thu gon dung truc cau vai 3/4, giu nguyen 100% hoat anh chan & F2..F7 SSJ1 v5, tai dung Base tung frame don bao toan 100% cau truc pixel 16-bit goc. ./loop.sh test (Governance + Python + Godot 4.7.2) exit 0 [SKIP: Shaders(no-xvfb-run), Rust(no-cargo)]; HTTP 200 parity OK tai localhost:8080 review/."
+    },
+    {
+      "id": "SONGOKU-HERO-PHASE1-SETUP",
+      "timestamp": "2026-11-20T04:55:54Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Hoan thien setup Tuong dau tien Son Goku Dot 1 (review/songoku_hero_demo/, 24 clips, 138 unique frames, 1 trang PNG 3314x3314 sha256=214e24367d36cfc1, .tres sha256=338285cce38ecb23) thay the Drum lam Tuong mac dinh (giu Drum lam Boss/Quai AI & giu bui di chuyen/dap dat). Bao gom: (1) Base<->SSJ1 transform 02+03, khoa danh/nhay/bay o Base; (2) Chuoi danh thuong 7 don 10->11->12->13->14->17->15 (nhe 20-40 roll crit 40, nang 80, frame vet vang #13 cua 17 = 90), luu combo khi dung skill chi reset khi KO/doi map; (3) Di chuyen walk_v6 (khong chien dau) <-> 16 (chien dau analog), Dich chuyen 20 (3 cum) + the luc 100/+5s xoay quanh nut (-75 tinh ap sat dich / -25 di chuyen 100px dat&khong), va Bay 18/19 + Fly_Aura 4 frame moi tu 19#3 (Codex CLI) + lo lung 3s. Luu ky thuat walk 3/4 vao create_atlas/references/bipedal-walk-synthesis.md & docs/characters/songoku-roadmap-todo.md. ./loop.sh test (82 Python + Godot 4.7.2 Headless gom suite Son Goku Phase 1) exit 0 [SKIP: Shaders(no-xvfb-run), Rust(no-cargo)]; Godot Web export build/web/index.pck + HTTP 200 SHA-256 parity OK."
+    },
+    {
+      "id": "SONGOKU-HERO-PHASE1-V2-SYNC",
+      "timestamp": "2026-11-20T05:47:43Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Hoan thien Son Goku Dot 1 v2 (review/songoku_hero_demo/, 24 clips, 138 frames, 1 trang PNG 3314x3314 sha256=9c26bd6cc64023bd, .tres sha256=66c68a7ff848ebd3): dong bo truc tiep Songoku len San Tap (bo Drum tuong, tu go SW cache cu), khoa 0-jitter idle/transform/detransform/idle_ssj_aura, chuan hoa do net 1px dong bo walk_v6 cho toan bo 24 clip, toc do 170 px/s walk / 190 px/s combat_move, chinh nhip attack_1..7 5-9 ticks @60Hz, sua cat dinh toc jump F1/F2/F4, va dung lai Fly_Aura v2 4 frame bam dung goc do va du 2 chan cua fly_launch#3 (image copy.png, 94px 1:1, Sobel 840-868). ./loop.sh web-export (index.pck sha256=c86b4730870e7207), ./loop.sh test (82 Python + Godot 4.7.2) exit 0 [SKIP: Shaders(no-xvfb-run), Rust(no-cargo)], HTTP 200 parity OK."
+    },
+    {
+      "id": "SONGOKU-HERO-PHASE1-V3-SYNC",
+      "timestamp": "2026-11-20T07:08:14Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Hoan thien Son Goku Dot 1 v3 (review/songoku_hero_demo/, 25 clips, 142 frames, 1 trang PNG 3506x3506 sha256=d8a1133987eb07f3, .tres sha256=b9877be213f1929f, da bo fly_launch): Gate 1 (01 Base idle 0 lo toc trang tren nen trang + 125px), Gate 2 (02+03 0 hoc nen kin F3-F5 + 125px + row_ground_y), Gate 3 (04 idle_ssj_aura 125px 1:1 + 0.0px boot lock), Gate 4 (34 combat_enter + idle_combat 4f + idle_ssj 4f tho), Gate 5 (jump 100px 360deg F0-2/F3-5/F4 roi, combat_move F0 lui / F1-2 chuyen tiep / F3 tien, HIT/KO), Gate 6 (fly_prep 4f lo lung + toc phap phoi + hao quang Codex CLI), Gate 7 (fly_aura 4f bay song song + du 2 chan + toc phap phoi Codex CLI), va co che 2 trang thai Hoa binh <-> Chien dau (bat tu luc transform, chu do CHIEN DAU 0.55s giua man hinh). ./loop.sh web-export, ./loop.sh test (82 Python + Godot 4.7.2) exit 0 [SKIP: Shaders(no-xvfb-run), Rust(no-cargo)], HTTP 200 parity OK."
+    },
+    {
+      "id": "SONGOKU-HERO-PHASE1-V4-SYNC",
+      "timestamp": "2026-11-20T08:14:04Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Hoan thien Son Goku Dot 1 v4 theo TODO chia nho T1-T7 (review/songoku_hero_demo/, 24 clips, 132 frames, 1 trang PNG 3506x3214 sha256=560f001bd57de870, .tres sha256=23b6f2d247b4feaa, da bo ca fly_launch lan idle_ssj): T1 0/132 hoc nen den kin (sua triet de image copy 5.png tren toan bo frame), T2 dung idle_base 4f Codex CLI dong bo 1:1 walk_base + bo UnsharpMask nhoc mau & can bang bang mau Walk cho toan bo SSJ1, T3 SSJ1 Hoa binh luon ve idle_ssj_aura va noi qua combat_enter -> idle_combat, T4 bo Drum spawn dau map (ho tro ca Codespaces *.app.github.dev + upgrade legacy drum session -> Son Goku), T5 bay & combat_move 200px/s (loop #0/#1 & #3/#2 300ms/80ms + keo analog xuong ha nhanh khong cho 3s), T6 hit impact + tru sat thuong tung frame danh trung (10-20 / 50 / 60) + noi don 100ms. ./loop.sh web-export, ./loop.sh test (82 Python + Godot 4.7.2) exit 0 [SKIP: Shaders(no-xvfb-run), Rust(no-cargo)], HTTP 200 parity OK."
+    },
+    {
+      "id": "SONGOKU-HERO-PHASE1-V5-SYNC",
+      "timestamp": "2026-11-20T09:06:29Z",
+      "status": "DONE",
+      "summary": "Son Goku Phase 1 v5: T1 fix quái đơ phản công, T2 con trỏ mục tiêu liên tục, T3 thanh Giáp 100 dưới Mana, T4 combat_move/fly_aura 250px/s + lướt +20px + đòn đánh ~120ms, T5 idle_ssj_aura khóa <1.2px, T6 transform Base/fly_aura 1:1 walk, T7 khôi phục đủ 13 pose idle_base 01, full test & HTTP 200 SHA-256 parity PASS."
+    },
+    {
+      "id": "SONGOKU-HERO-PHASE1-V6-SYNC",
+      "timestamp": "2026-11-20T10:16:55Z",
+      "status": "DONE",
+      "summary": "Son Goku Phase 1 v6: T1 khóa SHA-256 24 frame Base, T2 khôi phục duy nhất fly_aura v3 + đòn đánh 150ms, T3 Base bị đánh tự biến SSJ1, T4 combat_move 300px/s + nối 170ms + tầm đánh <30px, T5 vỡ giáp hit 1 lần, T6 chạm quái bay tự nhảy & bay lên đánh, T7 nút AUTO Utility AI (thao tác tay tự tắt), T8 quái Hòa bình/Chiến đấu + miễn trừ Boss + bàn giao lượt + icon dưới thanh giáp quái, full test & HTTP 200 SHA-256 parity PASS."
+    },
+    {
+      "id": "SONGOKU-HERO-PHASE1-V6-ATK80",
+      "timestamp": "2026-11-20T10:22:37Z",
+      "status": "DONE",
+      "summary": "Điều chỉnh toàn bộ attack_light..attack_7 về 5 ticks @60Hz = 83.3ms (~80ms/frame), giữ nguyên nối đòn 170ms, Base 24f SHA-256 Lock + Web Export + full test + HTTP 200 parity PASS."
+    },
+    {
+      "id": "SONGOKU-HERO-PHASE1-V6-CMOVE70",
+      "timestamp": "2026-11-20T10:33:10Z",
+      "status": "DONE",
+      "summary": "Giảm thời lượng giữ pose chính combat_move từ 300ms xuống 70ms (70ms <-> 80ms, ticks [4,5,5,4] @60Hz), giữ tốc độ lướt 300px/s, full Web Export + test + HTTP 200 SHA-256 parity PASS."
+    },
+    {
+      "id": "SONGOKU-HERO-PHASE1-V6-TUNE60",
+      "timestamp": "2026-11-20T10:55:51Z",
+      "status": "DONE",
+      "summary": "Chốt tinh chỉnh v6: attack ~60ms/frame (4 ticks=66.7ms) + nối đòn 20ms; walk Base/SSJ 200px/s; bay & combat_move 400px/s; combat_move 90ms/60ms (lùi & tiến); tầm đánh thường <20px. Full Web Export + test + HTTP 200 SHA-256 parity PASS."
+    },
+    {
+      "id": "SONGOKU-HERO-PHASE1-V7-SSJ-SYNC",
+      "timestamp": "2026-11-20T12:41:37Z",
+      "status": "DONE",
+      "summary": "Dong bo 1:1 toan bo 92 frame SSJ1 nhom 07..17, 20, 34 theo chuan walk_ssj bang Codex CLI (66 pose unique + 6 scanline dich chuyen + 7 pure VFX), giu khoa SHA-256 24/24 Base + fly_aura v3 + toan bo co che v6; QA Gate 0..3 PASS (0/24 Base, 0/141 pockets, 0 hair holes, aura <1.2px), atlas sha256=afc9cc3f4b1de231, web-export + test + check exit 0 + HTTP 200 SHA-256 Parity PASS; liet ke du 14 sheet skill chua vao bundle."
+    },
+    {
+      "id": "SONGOKU-HERO-PHASE1-V8-POLISH",
+      "timestamp": "2026-11-20T14:27:09Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Hoan thien 4 muc sua Son Goku v8: (1) idle_combat dung tan nhun nhe khoa head_w 0-zoom (H=[115,111,111,113], headW=[66,64,66,67], 0 key/pocket, alpha 100%, filmstrip 3 nen OK); (2) combat_move lui #0 (100ms, 50px, bung cao 30px) -> dap dat #1 (90ms) va tien #2 (100ms, 50px, bung 30px) -> dap dat #3 (90ms); (3) thanh KI mau cam nam doc ben phai 3 thanh Mau/Mana/Giap (toi da 50 KI, bay -5 KI/s, het KI roi & hoi +5 KI/s); (4) sua KO lo lung (ha ko_02.png +8px sat san + tich phan trong luc & xoa Sprite.y khi KO). Giu khoa 24/24 Base SHA-256, them tools/pipeline/repack_songoku_hero_demo.py, atlas sha256=2676450c489f8d20, index.pck sha256=25c84b4e377a35b4, ./loop.sh web-export + test + check exit 0 + HTTP 200 SHA-256 Parity PASS."
+    },
+    {
+      "id": "SONGOKU-HERO-PHASE1-V9-FIXES",
+      "timestamp": "2026-11-20T15:18:56Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Hoan thien 3 task sua Son Goku v9: (1) khu nhap nhay vien idle_combat (border_dark=1.000, border_mean_lum=13.9, pink=0, 0-zoom); (2) combat_move dash lien tuc khong aura (#0 lui 400px/s -> phanh #1, #3 tien 500px/s -> phanh #2 khi keo analog gan giua, 0 hop, giu nguyen 4 anh goc); (3) tao cong QC tham chieu walk_ssj (tools/pipeline/qc_songoku_walk_gate.py) va ve lai 8 pose loi (11 slot: atk1_02/04/08/10, atk2_01/02, atk5_01/05/06/07, atk6_02) dat 15/15 WALK QC PASS (pal_med=2.0..14.1), khoa 24/24 Base SHA-256, duyet 5 filmstrip 3 nen, atlas sha256=ff0af8e25ef4169f, web-export + test + check exit 0 + HTTP 200 SHA-256 Parity PASS. Cho Owner test v9 va chot thong so nhom hoat anh con lai (05, 06, 19, 21-25, 26, 27-32, 33)."
+    },
+    {
+      "id": "SONGOKU-HERO-PHASE2-V10-FULL",
+      "timestamp": "2026-11-20T16:02:19Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Hoan thien toan bo Son Goku v10 (Batch A polish + 4 Task Phase 2 full skill, bo 19): (A) dong mau idle_combat #0/#3 theo #1/#2 bang Joint-RGB Palette Snap (0 cham hong, border_dark=1.000), fix atk6_01 (pal_med=3.7), thanh KI mong -10% (9px), combat_move them luong gio truoc/sau + hoi lo lung dong (10+/-2.5px, phanh #1/#2 ve 0px); (B) 9 clip than moi (43 frame Codex CLI + Walk QC Gate + 9 filmstrip 3 nen) dong goi 1 trang PNG 4090x3798 (33 clip / 184 frame, khoa 24/24 Base SHA-256) + 1 trang FX doc lap 1822x1822 (12 clip / 48 frame: 05 Khien 10s di chuyen/danh tu do, 06 Gong hoi 3s HP/Giap/KI, 26 Da lien hoan choang toan bo Boss/Quai/Tuong giu hit + vong sao vang tren dau, 21/23/24/25 Atomic CD 12s, 27..32 Kamehameha 250 MP, 33 No lua). Atlas sha256=c81e2ef2f2cea89e, FX sha256=d3cefb5ab66de2d2, PCK sha256=1136ea7524782e97, web-export + test + check exit 0 + HTTP 200 SHA-256 Parity PASS."
+    },
+    {
+      "id": "SONGOKU-HERO-PHASE2-V10-1-TUNING",
+      "timestamp": "2026-11-20T16:23:38Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "v10.1: Kamehameha 80 MP (max_mana=100) @ 1700px/s 100% homing ignore_terrain; Atomic 2 homing bolts @ 1500px/s ignore_terrain (70ms stagger); Web exported & HTTP 200 SHA-256 verified at localhost:8080"
+    },
+    {
+      "id": "SONGOKU-HERO-PHASE2-V10-2-AUTO-FLURRY",
+      "timestamp": "2026-11-20T16:33:50Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "v10.2: Auto-Battle KI hysteresis (empty KI -> switch ground until full 50/50 KI -> auto return to flying, zero yo-yo loop); flying target prioritizes Kamehameha/Atomic first; Flurry Kick auto-lunges forward, -30% speed (783ms), +50px range (215x160px) stunning ALL enemies in range; Web exported & HTTP 200 SHA-256 verified"
+    },
+    {
+      "id": "SONGOKU-HERO-PHASE2-V10-3-RECOVER-KAME-ATOMIC4",
+      "timestamp": "2026-11-20T17:17:36Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "v10.3 Human Test (chưa chốt): HỒI 3S slot 10 + energy_recover chống giật loop #2..#5 đủ 3s; Kamehameha liền mạch 3 frame (fx_atlas sha=91dcf70c6b823d05, 80 MP, 1700px/s); Atomic 4 đạn xen kẽ 1500px/s khóa f1..f2 chống mất frame; khóa mục tiêu trỏ pointer_slot_id cho cả Atomic & Kamehameha trên quái bay lẫn quái bộ; đã kiểm thử & đồng bộ HTTP 200 SHA-256."
+    },
+    {
+      "id": "SONGOKU-HERO-PHASE2-V10-4-STATIC-RECOVER-KAME1800",
+      "timestamp": "2026-11-20T17:36:45Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "v10.4 Human Test (chưa chốt): energy_recover khóa cứng thân 0px đứng mặt đất chỉ tỏa aura (body_diff_px=0, atlas sha=dbaeb1719f9cd035); Kamehameha 1800px/s duy trì 1.0s rồi biến mất nhánh 2 nhỏ dần từ trên xuống (0.36s), giảm 30% tốc độ vận công ([7,9,17] ticks + 9.8Hz ring); Atomic 4 đạn 1500px/s không mất frame + khóa mục tiêu trỏ quái bay/bộ; đã build đồng bộ 1:1 Web/APK/IPA & pass ./loop.sh test."
+    },
+    {
+      "id": "SONGOKU-HERO-PHASE2-V10-5-KAME7F-2500-RECOVER-FLUTTER",
+      "timestamp": "2026-11-20T18:21:05Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "v10.5 Human Test (chưa chốt): energy_recover phấp phới tóc/áo/đai xanh + aura vàng-cam & vòng đất trắng chuẩn Sheet 06 (khóa boot_cx<=0.5px, y1=247, f2b=86..87, atlas sha=4051e08c649526c7); Kamehameha đủ 7 frame chuẩn Sheet 28 (5 frame vận công kèm cầu xanh 6 tia xoay tròn không hốc fx sha=efebd842267306f9 + bắn 1 tia 2500px/s bỏ duy trì 1s, biến mất ngay theo nhánh 2 khi chạm mục tiêu giữ nguyên cấu trúc); thêm job build-android-apk vào CI/CD."
+    },
+    {
+      "id": "SONGOKU-HERO-PHASE2-V10-6",
+      "timestamp": "2026-11-21T08:24:08Z",
+      "status": "awaiting_owner_human_test",
+      "summary": "Hoan tat agu_06 (cau noi #5->#7) va agu_07 (dung tan 2 tay len troi, tam 2 long ban tay +19,-108 va +39,-105) dong nhat concept #2 atg_02; full ./loop.sh test exit 0; dong bo Web/APK/IPA (pck_version e8569536b269) va kiem ke no ky thuat cho Owner quyet dinh chot version."
+    },
+    {
+      "id": "SONGOKU-HERO-RELEASE-V0-18-0",
+      "timestamp": "2026-11-21T08:44:20Z",
+      "status": "completed_owner_approved",
+      "summary": "Chot chinh thuc Son Goku (PIPE-022, v0.18.0): 34 clips than 4090x4090 Nearest 60Hz tai assets/songoku/ + 14 clips FX doc lap tai assets/fx/songoku_skills_fx/, prefab scenes/SongokuHero.tscn, HUD San Tap kinh mo, fix online Vinh/Thai, don sach /work, /review demo, Songoku/ va file thua; 0 junk & 100% parity Web/APK/IPA; ./loop.sh test & check exit 0."
+    },
+    {
+      "id": "CI-AUTO-SYNC-STAGING-V0-18-0",
+      "timestamp": "2026-11-22T10:42:26Z",
+      "status": "completed",
+      "summary": "Dong bo live v0.18.0 (commit ff254108) du 3 dinh dang Web/APK/IPA + base/dr7-studio-base.ipa + Worker moi (mac dinh Son Goku) len https://dr7-alpha-staging.hem-tra.workers.dev, xac minh 100% SHA-256 tai that; them job deploy-alpha-staging vao .github/workflows/ci.yml, lenh ./loop.sh deploy-staging va quy trinh bat buoc vao AGENTS.md Dieu 8.1."
+    },
+    {
+      "id": "WINDOWS-SETUP-EXE-4PLATFORM-SYNC-V0-18-0",
+      "timestamp": "2026-11-22T10:56:33Z",
+      "status": "completed",
+      "summary": "Bo sung bo cai Windows PC 64-bit setup.exe (Godot 4.7.2 preset.3 + NSIS MUI2 LZMA per-user khong can Admin, icon dr7_studio.ico, ./loop.sh win-setup) vao CI/CD ci.yml, Worker portal & R2 staging; build sach v0.18.0 (ff25410) va dong bo live du 4 dinh dang (APK 53.43MiB, IPA 50.39MiB, Windows setup.exe 51.40MiB SHA c6eadd1c1532..., Web PCK 26.66MiB) len https://dr7-alpha-staging.hem-tra.workers.dev xac minh 100% SHA-256."
+    },
+    {
+      "id": "FIX-ONLINE-MONSTER-ARMOR-RESPAWN-PARITY",
+      "timestamp": "2026-11-22T13:48:11Z",
+      "status": "completed",
+      "summary": "Sua dut diem loi quai chet ngang khi vo giap (Pteranodon/Sarcosuchus) va hoi sinh be giap vinh vien o che do Online: dong bo 1:1 ACTION_SPECS Son Goku (goku_light 10..20, goku_heavy 50, goku_gold_slash 60, flurry_kick 30, atomic_blast 55, kamehameha_cast/kamehameha 360) giua FieldCombatManager, ZoneClientSync, headless_zone_server.gd va cloudflare worker.js; reset day du stamina/peace/idle/position/timers trong _reset_slot_for_server_respawn; chan local auto-respawn khi network_authoritative=true; bo sung regression tests va LRN-128."
+    },
+    {
+      "id": "TAPION-MASTER-DEMO-V1",
+      "timestamp": "2026-11-24T10:15:52Z",
+      "status": "awaiting_owner_master_human_test",
+      "summary": "Dựng bản Demo Mẫu Chuẩn 125px của Tapion (review/tapion_demo) từ 'tapion/hướng nhìn chuẩn của nhân vật.png' theo chuẩn độ nét 1px Son Goku (route local:codex-cli, 68x125px trên khung 288x288, anchor [144,248], stance_mid=144.5, Sobel=208.260, alpha_hardness=100%, 0 pockets/spill) kèm clip đối chiếu trực tiếp source_raw_ref (Sobel=129.387); pass 100% ./loop.sh test và đồng bộ lên localhost:8080 (Human Test & Sân Tập Godot Web) chờ Owner duyệt mẫu chuẩn."
+    },
+    {
+      "id": "TAPION-MASTER-APPROVED",
+      "timestamp": "2026-11-24T10:23:35Z",
+      "status": "completed",
+      "summary": "Owner nghiệm thu & chốt mẫu chuẩn góc nhìn 125px của Tapion (68x125px trên khung 288x288, anchor [144,248], stance_mid=144.5, Sobel=208.260, alpha_hardness=100%, SHA-256 0965b36e431bcc4f...) làm Identity Anchor bất biến cho toàn bộ 47 file nguồn; chờ Owner chốt 4 thông số phân loại/walk/combo/skill để dựng bộ hoạt ảnh."
+    },
+    {
+      "id": "TAPION-PHASE1-HUMAN-TEST",
+      "timestamp": "2026-11-24T10:56:54Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Hoàn tất Tapion Tướng Đợt 1 (review/tapion_demo: 23 clips thân / 92 unique frames trên 1 trang 2922x2630 Nearest 60Hz SHA-256 52aa908f11fb1b58... + 4 clips FX độc lập tapion_skills_fx SHA-256 12fd15d7add570ce...): khóa bất biến mẫu chuẩn 125px (idle_04 SHA-256 0965b36e...), walk 8f góc 3/4, combat_move 400/500 px/s, nhảy/bay/tốc biến/hit/ko, Combo Kiếm 10 đòn (attack_light..attack_10 LOOP X2 + nổ bụi đất atk10_impact_fx), vượt 88/88 Master QC Gate, pass 100% ./loop.sh test và đồng bộ live lên localhost:8080 (Tab Human Test & Sân Tập Godot Web) chờ Owner nghiệm thu Đợt 1."
+    },
+    {
+      "id": "TAPION-FULL-47-HUMAN-TEST",
+      "timestamp": "2026-11-26T03:51:32Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Tapion polish_v6 + PK Tan Sat: 6-frame antamina_charge_orb_fx @ 80ms looping #2..#5 over 3.0s charge, mahasenko_hand_fx -30% with 30px palm clearance, K70E 1175px range limit + auto-approach for kentaima/mahasenko/bukadai (Antamina unlimited range), PK Tan Sat toggle turning remote players red/hostile & authoritative client+server/worker PvP gating. 144/144 QC, 9/9 verify_tapion_polish_v6, full loop.sh test exit 0, Web+APK synced."
+    },
+    {
+      "id": "SONGOKU-GENKI-AND-TAPION-ANTAMINA-ARC",
+      "timestamp": "2026-11-26T04:59:24Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Tapion Antamina khoa huong + dan vong cung qua dau & Son Goku Genki 6f chuan image copy 4.png (bay-only, tu 5s, anh xa xanh, +5 dmg/player max 20, mien CC, nem dat 50..200px no 700px)"
+    },
+    {
+      "id": "GENKI-POLISH-KENTAI-BURN-AND-AI-SURVIVAL",
+      "timestamp": "2026-11-26T05:54:15Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Tapion kentai_burn_fx 6f lua+khoi xanh, Goku genki_cast 10f (4f loop phap phoi), genki_fx 24f du 1..16 + 4f noi + 4f bay (+40% toc) + 120ms no/van cong + rung & sang tang duoi z=5, AI auto HP<30% hoi mau & HP<10% khien"
+    },
+    {
+      "id": "POLISH-R3",
+      "timestamp": "2026-11-26T06:38:08Z",
+      "status": "done",
+      "summary": "Mahasenko air==ground parity, ~10px on-body Kentai micro-burn FX, Genki bridge gather lines, Goku mid-air floating leg sway, and 1-view K70E Cell Arena Solo PvP map (2400x1080 red-line floor, z=80 non-colliding pillars, quick UI toggle, 0 monsters)"
+    },
+    {
+      "id": "POLISH-R4",
+      "timestamp": "2026-11-26T07:00:53Z",
+      "status": "done",
+      "summary": "Fix Son Goku genki_cast #0 face, #1 & #9 hair to canonical idle_combat, and refine #3..#6 floating leg motion from #2 to subtle ~5px narrow-widen hover oscillation"
+    },
+    {
+      "id": "POLISH-R5",
+      "timestamp": "2026-11-26T07:28:59Z",
+      "status": "done",
+      "summary": "Fix Genki FX monotonic core growth (6->192px, 12f charge, zero pop/shrink), lock sphere center (192,192), and keep crisp blue auxiliary gather rays/arcs on all 4 final hold frames (charge_6a..6d)"
+    },
+    {
+      "id": "FINALIZE-v0.19.0",
+      "timestamp": "2026-11-26T08:05:09Z",
+      "status": "completed",
+      "summary": "Chốt chính thức v0.19.0: cắt gọn Tapion 34->30 clip thân (136f) & 20->19 clip FX (74f) sang assets/tapion + assets/fx/tapion_skills_fx + scenes/TapionHero.tscn (PIPE-024); chốt Son Goku Genki + Cell Arena (PIPE-023); đồng bộ SemVer 0.19.0; chuyển test_antamina_genki_cell_arena.gd vào tests/; dọn sạch review/tapion_demo/, tapion/, Genki/, work/, docs/releases/archive/ và ảnh mẫu root."
+    },
+    {
+      "id": "PERF-K70E-THERMAL-001",
+      "timestamp": "2026-11-28T01:19:13Z",
+      "status": "completed",
+      "summary": "Tối ưu nhiệt độ và tải CPU/GPU trên Redmi K70E (2712x1220) an toàn 100% không chạm kiến trúc asset/pipeline: khóa chuẩn 60 FPS, batch + dirty-check MobileActionPad (-62.3% primitives, 0 idle redraw), 2-pass batching + đa giác pill OverheadBarsDraw + Camera Frustum Culling (-88.1% overlay primitives), cache O(1) roster/terrain/pointer (-97.3% refresh_pointer_valid, -30.6% physics tick), giảm tổng -72.1% draw calls/s và -77.5% primitives/s trên K70E; pass 100% loop.sh test."
+    },
+    {
+      "id": "MAP-TEINAN-SLOPE-DEMO-001",
+      "timestamp": "2026-11-28T02:14:06Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Đổi tên Núi Teinan (map tận cùng trái, 0 cổng trái), thêm header kính mờ chuyển cảnh sang Demo Sườn núi Teinan (5280x1350 = 80%x100%, 6 bậc bo mềm mại 2 chiều, 5 cây tùng z=-20, 14 cảnh vật phụ z=-19, 0 quái), pass full loop.sh test exit 0"
+    },
+    {
+      "id": "ARCH-CODEX-IMAGEGEN-LOCK-001",
+      "timestamp": "2026-11-28T02:18:53Z",
+      "status": "completed",
+      "summary": "Khóa kiến trúc sinh/tái tạo ảnh bắt buộc qua Codex CLI (route_media.py image --route codex-cli -> image_gen, 0d) vào AGENTS.md Điều 6, skills.md, state.json và lerning.md LRN-151"
+    },
+    {
+      "id": "MAP-TEINAN-SLOPE-V2-WATERFALL-500PX",
+      "timestamp": "2026-11-28T03:04:20Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Tái dựng Sườn núi Teinan v2 (4800x1350 = 2400x1350 giữ 100% cảnh gốc ref_concept_redline.jpg + 2400x1350 nối cục đất sang khe sông rộng đúng 500px wx=[2220..2720] và thác đổ sau lưng cục đất có đáy wy=820 bằng phẳng với thềm đá bên phải; bậc lát đá phẳng 548->680->585->670->765->820 qua Codex CLI 0d; animation thác & sông chảy 60Hz, sóng vỗ cổ chân, ngập nhẹ 6px giữ 100% tốc độ chạy và FX té nước/gợn sóng tương tác thực thể, vật phẩm & kỹ năng; đồng bộ Server/Worker, Godot Web & kiểm chứng OpenGL3 K70E)."
+    },
+    {
+      "id": "MAP-TEINAN-SLOPE-V3-PORTAL-WATER-13F",
+      "timestamp": "2026-11-28T04:26:39Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Hoàn thiện Sườn núi Teinan v3 (4800x1350): cổng kính mờ chạm thực thể ở hai đầu map, nâng điểm xuất hiện +100px (-65, 475) giữ 100% cảnh gốc, dàn đều nền cục đất kín đáy màn hình & gỡ 100% cây/bụi cỏ rời, sinh nguyên tấm phải liền mạch qua Codex CLI 0đ xóa sạch vết ghép khoanh vàng 3.png, kênh sông chảy hết đáy màn hình với sàn đá ngầm 500px wx=[2145..2645] wy=895 + thác loop 12f + mặt sông dao động 12f + 13f VFX water_splash tương tác toàn bộ thực thể/vật phẩm/đạn; đồng bộ Server/Worker, Godot Web & kiểm chứng OpenGL3 K70E."
+    },
+    {
+      "id": "MAP-TEINAN-SLOPE-V4-STEPS-TREES-WATER-ASSET",
+      "timestamp": "2026-11-28T05:20:44Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Hoàn thiện Sườn núi Teinan v4 (4800x1350): thu gọn cổng kính mờ 26px sát mép trái/phải theo ô đỏ 1.png & 3.png, tái dựng 12 mặt cắt bậc đá 2.5D đi/nhảy mượt 2 chiều khớp toàn bộ line đỏ (515->585->670->768->695->636->598->895->774->672->568->680->792), tinh chỉnh & đặt 4 cây khô rễ bám thảm cỏ tại 4 line tím 1.png + 1 cây thông nắng ấm tại khung vàng 2.png (teinan-slope-trees.png 2000x1472 100% binary alpha, z=-20), đóng gói asset thác-sông độc lập waterfall_river.tres (4096x2880 <= 4096x4096, 12f @ 60Hz Nearest từ 3 keyframe Codex CLI) trên kênh sông mở rộng 800px wx=[2235..3035] chảy xuyên đáy màn hình + 13f water_splash; đồng bộ Server/Worker, Godot Web & kiểm chứng OpenGL3."
+    },
+    {
+      "id": "MAP-TEINAN-SLOPE-V5-ORGANIC-WATER-SSJ-LOADING",
+      "timestamp": "2026-11-28T06:10:26Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Sườn núi Teinan v5: hoàn tác bậc thang vuông về đá-cỏ tự nhiên & sỏi sông 740px, 5 cây gốc (+30% cây thông, 5 cụm 2D sạch), asset waterfall_river.tres động 100% 4 vùng 0px rung bờ chậm -20%, khôi phục 13f water_splash, cổng kính 26px chạm thân thật, giữ SSJ1 Son Goku & thủ công, và hoạt ảnh loading 7 Ngọc Rồng."
+    },
+    {
+      "id": "MAP-TEINAN-SLOPE-V6-EMERALD-WATER-TREES-MOUND",
+      "timestamp": "2026-11-28T07:20:01Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Sườn núi Teinan v6: 1 khối asset thác+sông thống nhất màu xanh ngọc bích [27,171,147] phủ kín tới đáy phải (98.02% active ô vàng đáy, 0px rung/lem bờ), vẽ trực tiếp 5 cây vào nền map qua Codex CLI (+30% cỡ & +20% tán thông 1:1 z=-15 phủ thác, triệt 100% răng cưa & nhấp nháy trắng), đồi đá chắn đường cuối map khớp 785->678->570->682->792, và khôi phục tải nhanh đầu Sân Tập (-57.6% dung lượng atlas nước, chỉ giữ loading Login & chuyển cảnh)."
+    },
+    {
+      "id": "TASK-TEINAN-SLOPE-V7-AND-SHENRON-LAYER",
+      "timestamp": "2026-11-28T08:20:29Z",
+      "status": "pending_human_test",
+      "summary": "Hoàn thiện Sườn núi Teinan v7 (phủ 100% đầu nguồn & mép đáy sông iy=1349, giảm 15% tốc độ nước tpf=5.88, gờ dây leo/đá & tán thông z=-15 nguyên vẹn 100% đầu lá) + sửa thứ tự lớp ShenronWorldLayer (layer=5, z=95) nằm trên thanh HP/Mana và HUDLayer UI"
+    },
+    {
+      "id": "TASK-TEINAN-SLOPE-V8-SOFT-VEIL-AND-CLEAN-HEADWATER",
+      "timestamp": "2026-11-28T08:44:32Z",
+      "status": "pending_human_test",
+      "summary": "Hoàn thiện Sườn núi Teinan v8 theo chốt A1-A2 (đưa layer thác lên trên 2 vách cạnh thác kèm màn sương mờ dần 46-48px xóa chi tiết thừa & vết ghép, giữ tán thông z=-15 phía trên, cắt sạch 100% sóng lem trên cây/bờ đỉnh thác top_tree_bleed_max=0.0)"
+    },
+    {
+      "id": "TASK-RELEASE-v0.20.0-TEINAN-SLOPE-MIST-V9",
+      "timestamp": "2026-11-28T09:15:01Z",
+      "status": "completed",
+      "summary": "Hoàn thiện hoạt ảnh sương mù Sườn núi Teinan v9 (điểm nối thác–sông + 2 mặt bên hông vách đá, flowmap 2 pha C∞ không khựng vòng lặp), dọn file nháp dư, đồng bộ SemVer v0.20.0, chạy full kiểm thử, build lại client và đẩy CI/CD lên main."
+    },
+    {
+      "id": "TASK-FIX-TEINAN-CAMERA-VERTICAL-SMOOTH",
+      "timestamp": "2026-11-30T02:37:34Z",
+      "status": "completed",
+      "summary": "Sửa triệt để lỗi giật khung hình khi bay lên và rơi xuống trên Sườn núi Teinan: xóa bước nhảy gián đoạn 36px tại raw_ty < cfg_min_y - 36 trong ArenaSandbox._update_follow_camera(), bổ sung mở rộng mượt lên bầu trời (sky_follow_ratio=0.65) + giảm chấn lò xo tới hạn C2 (omega=15.0) chạy sau field_manager.step(delta), thêm test chống hồi quy 9.10g, ghi LRN-160 và đồng bộ bản export Godot Web (build/web/index.pck; APK chờ Android SDK / CI)."
+    },
+    {
+      "id": "TASK-DEMO-TEINAN-RIVERBANK-V1",
+      "timestamp": "2026-11-30T05:47:46Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Dựng demo v1 bản đồ Bờ sông Teinan (teinan_riverbank, 4800x1350) qua Codex CLI (0d API): nửa trái bảo toàn ảnh gốc + vẽ lại cây to tán xanh dương có lá rụng quanh gốc tại mũi tên vàng + đồng hoa trắng ven bờ + 4 chuyển bậc đá-cỏ theo đường xanh dương; nửa phải nối liền mạch không vết ghép, hạ 2 bậc xuống nền đất lát phiến đá + đá tảng + cây bóng mát chuyển tiếp sang mép trái map kế tiếp (8fb31026...jpg). Tổng 6 bậc rắn 2 chiều (<=92px vừa tầm nhảy chạm đơn), nối cổng 2 chiều Sườn núi Teinan <-> Bờ sông Teinan, thêm dropdown chọn nhanh map trên Sân Tập, 0 quái, pass 100% ./loop.sh test và đồng bộ 1:1 Godot Web (build/web/index.pck SHA256 9f3d6eae8380...) tại localhost:8080 chờ Owner Human Test."
+    },
+    {
+      "id": "TASK-DEMO-TEINAN-RIVERBANK-V2-ORGANIC",
+      "timestamp": "2026-11-30T06:39:37Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Cập nhật Hiến pháp AGENTS.md Điều 7.6 (23,893<=24,000B) + lưu mẫu chuẩn docs/art-standards/teinan-slope-terrain-reference.png (cấm tile khối đất vuông góc kiểu cũ, bắt buộc địa hình mềm mại tự nhiên theo Sườn núi Teinan cho mọi map về sau); dựng lại Demo v2 Bờ sông Teinan (4800x1350, SHA256 1161996b3b30...) qua Codex CLI (0d) + bước liền mạch vùng nối (0% vết cắt), giữ trọn cây to xanh dương + lá rụng + đồng hoa trắng + nền đất lát phiến đá nối sang 8fb31026...jpg, 6 bậc mềm mại 2 chiều (765->838->752->838->746->782->836, <=92px < 100px nhảy chạm đơn), ghi LRN-161, pass 100% ./loop.sh test và đồng bộ 1:1 Godot Web (index.pck SHA256 d5742d93a7c2...) tại localhost:8080 chờ Owner Human Test."
+    },
+    {
+      "id": "TASK-OPT-WEB-BOOT-LOAD-SPEED",
+      "timestamp": "2026-11-30T07:26:19Z",
+      "status": "completed",
+      "summary": "Tối ưu tốc độ tải đầu vào Sân Tập không vỡ cấu trúc asset (LRN-162): chỉ chuyển 10 file .import nền map vẽ tay sang Lossy WebP Q=0.90 (giữ nguyên 100% file nguồn & Lossless cho toàn bộ nhân vật pixel, item, FX, cây cắt alpha, tileset), thêm .gdignore cho docs/&work/, lọc file mẫu gốc & icon iOS khỏi preset không phải iOS trong export_presets.cfg, pre-gzip index.wasm.gz và tách cache hash-keyed ?v=<wasm_ver> vs ?v=<pck_ver> trong server.py & loop.sh. Tổng tải lần đầu giảm 105.17 MB -> 40.83 MB (-61.2%: index.pck 67.49 -> 31.06 MB, index.wasm 37.68 -> 9.77 MB gzip), F5 lặp 0 MB; pass 100% ./loop.sh test và đối chiếu OpenGL3."
+    },
+    {
+      "id": "TASK-RIVERBANK-REDLINE-GROUND-AND-WEB-SPEED-V2",
+      "timestamp": "2026-11-30T08:18:44Z",
+      "status": "done",
+      "summary": "Applied Owner red-line organic floor_profile + hybrid steep-cliff blocking on teinan_riverbank and optimized Web Sân Tập boot speed without breaking asset structure (CacheStorage dr7-godot-hash-v1 0MB reload, deferred Tab-1 PNGs 10.96MB->0MB, instant iframe boot, lazy Shenron atlas, progressive Web mob spawn); verified in real Chromium + OpenGL3 + ./loop.sh test exit 0"
+    },
+    {
+      "id": "TASK-TECH-DEBT-FIXES-8A-LOCALHOST-3TAB",
+      "timestamp": "2026-12-01T04:30:01Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Hoàn tất đủ 10/10 bước kế hoạch tái cấu trúc, vá lỗi logic L1-L7, dọn di sản 8A & nâng cấp Localhost 3 Tab: tách AGENTS.md (12,029B <= 24KB) <-> pipelines.md (18,222B); chuẩn hóa schema roster.json 13/13; chốt 5A bỏ bắt buộc turn nhân vật mới; dọn 1,426 file godot-sprite3d/aseprite (16.74MB) + 39 script 1 lần + 6 doc cũ + 39 file releases cũ + xóa proxy tests/SkillAnimator2D.gd; tạo SSOT assets/config/character_balance.json + CombatBalanceRegistry.gd đồng bộ Client <-> headless_zone_server.gd <-> Cloudflare ZoneRoomDO (test_worker_do_parity.mjs); vá lỗi logic L1-L7 (server anti-cheat, NaN/bounds/20Hz DO, grace-window death, reconnect tick reset, backoff, terrain slope/cache, Tapion 60Hz, loading timeout, URL param); tách 5 module scenes/runtime/*; xóa 100% Sân Tập Canvas2D, tách preview HTML (5,183 -> 376 dòng) sang static modules + Tab 3 Chỉ Số Nhân Vật xuất JSON [DR7-BALANCE-SPEC] (0 UI trong Godot Web); re-export Godot Web (build/web/index.pck 30.98MB, index.wasm.gz 9.77MB) & chạy live localhost:8080 chờ Owner Human Test."
+    },
+    {
+      "id": "TASK-WORLD-REGISTRY-RIVERBANK-APPROVAL-MAP4-CITY-OUTSKIRTS",
+      "timestamp": "2026-12-01T05:26:26Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Hoàn tất 5 hạng mục Owner giao: (1) Xây dựng kiến trúc bản đồ Data-Driven assets/maps/world_registry.json + scenes/runtime/WorldMapRegistry.gd đồng bộ ArenaSandbox.gd, server/headless_zone_server.gd (xóa 100% profile/step hardcode), tools/preview/server.py và Cloudflare worker.js (test_worker_do_parity.mjs 1:1); (2) Vá tận gốc lỗi dead-zone 10px đỉnh gò trong TerrainGeometry.gd + cập nhật FLOOR_PROFILE gò cỏ Knoll #1 trên Bờ sông Teinan theo đúng line đỏ Owner Screenshot 2026-12-01 114037.png (đi 2 chiều qua (526,717) mượt 0.00px sai số) và chốt chính thức map Bờ sông Teinan (approved_by_owner=true); (3) Dựng Demo Map 4 Ngoại ô thành phố (city_outskirts, 4800x1350, 2x K70E) qua Codex CLI (0d API) + DP min-cut seam-heal nối liền mạch 0% vết cắt từ nửa trái gốc ref_left_clean.jpg, mặt đất tương tác phẳng wy=878.0 theo đường xanh dương, đá tảng khoanh vàng & cây dừa khoanh đen chuyển tiếp mượt sang map Nhà Son Goku, nén Lossy WebP Q=0.9 (1.5MB .ctex); (4) Bổ sung cổng nhánh nội map transitions.entrances tại miệng đường mòn mũi tên đỏ wx=1516 (lối vào Map 5) và nối trực tiếp Bờ sông Teinan <-> Ngoại ô thành phố; (5) Dọn sạch ảnh gốc trùng ở root & /work, pass 100% ./loop.sh test (84 Python/E2E + 15 Godot 4 + 2 OpenGL3 Shaders + 3 Rust) + kiểm ảnh OpenGL3 2712x1220, xuất Godot Web đồng bộ live trên localhost:8080 chờ Owner Human Test Map 4."
+    },
+    {
+      "id": "frosted-header-and-map6-trail",
+      "timestamp": "2026-12-01T06:06:19Z",
+      "status": "done",
+      "summary": "Chuẩn hóa vĩnh viễn header chuyển map kính mờ nổi trên cao vào AGENTS.md (Điều 7.3) & pipelines.md ([PIPE-MAP] §5), tái tạo lối mòn đá vàng dẫn vào núi cho Map 6 và chốt cổng phải Map 7 trên Map 4 Ngoại ô thành phố: (1) Bỏ sạch cột kính sát đất & hộp mũi tên cũ, thay bằng thẻ header bo tròn kính mờ bán trong suốt thấy rõ cảnh nền (cổng biên elev=315px, cổng nhánh elev=435px), hỗ trợ chạm/bấm trực tiếp (chuột & touch) và giữ nguyên cơ chế đi hết mép cho cổng ngang / chỉ chạm hoặc nhấn Lên cho cổng nhánh giữa map; (2) Sinh nối lối mòn Map 6 tại mũi tên đỏ (wx=3480, header_world_x=3680) qua Codex CLI (0d API) + DP min-cut 0% vết ghép, gắn đủ 4 cổng Map 4 (Bờ sông Teinan, Thành phố Map 5, Đường Vào Núi Map 6, Nhà Son Goku Map 7); (3) Kiểm chứng 4 ảnh OpenGL3 K70E 2712x1220, bổ sung test 9.12e/9.12f, pass 100% ./loop.sh test (84 Python/E2E + Godot 4 + 2 Shaders + 3 Rust), export Godot Web live (pck_version=ecfbcc97b089, 33M) và ghi LRN-166."
+    },
+    {
+      "id": "map6-tile-match-and-20px-proximity-header",
+      "timestamp": "2026-12-01T06:28:08Z",
+      "status": "done",
+      "summary": "Đồng bộ 1:1 màu/tile lối mòn Map 6 theo lối vào Thành phố (Map 5) và áp dụng thuật toán hiện bảng chuyển map theo khoảng cách <=20px + khóa bấm khi ẩn: (1) Đo sắc độ lối vào Map 5 (#ddce8c, sat_med=0.372, gờ đá kem #efe9ce) và tái tạo bề mặt lối mòn Map 6 qua Codex CLI (0d API) + DP min-cut đạt #e0d08f, sat_med=0.375 (lệch <3/255, đồng bộ 100% phiến đá phẳng & viền gờ kem); (2) Cập nhật MapPortalController.gd với PORTAL_PROXIMITY_REVEAL_PX=20.0 (mặc định ẩn khi >20px, chỉ hiện khi lại gần <=20px, hit_test_portal_header khóa bấm khi đang ẩn, cổng ngang tự chuyển khi chạm điểm cuối map, vẽ mũi tên polygon vector sắc nét triệt tiêu lỗi ô vuông thiếu font trên Web); (3) Cập nhật AGENTS.md (Điều 7.3) & pipelines.md ([PIPE-MAP] §5), kiểm ảnh 4 vị trí OpenGL3 K70E 2712x1220, bổ sung test 9.12e/9.12f, pass 100% ./loop.sh test (84 Python/E2E + Godot 4 + 2 Shaders + 3 Rust), export Godot Web live (pck_version=28f0b159caca, 33M) và ghi LRN-167."
+    },
+    {
+      "id": "map6-ground-tile-resurface-v4",
+      "timestamp": "2026-12-01T07:38:50Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Xác định tile mặt đất hiện tại của Ngoại ô thành phố (ground_tileset.png: đất cát vàng #ddcc81 61.2%, phiến đá bước phẳng xám kem #c9c8ae 27.6%, cỏ xanh #a0b63d 9.7%, không gờ bó vỉa) và tái tạo bề mặt lối đi vào Map 6 theo đúng tile mặt đất qua Codex CLI (0d API, right_mountain_trail_v4_groundtile_codex.png, đá bước #c2c0ac lệch <4/255) + DP min-cut vào city-outskirts-extended.png (demo_v4_pending_owner_human_test, sha256=e6e841d32af2..., .ctex=1.5MB). Kiểm chứng 3 góc nhìn OpenGL3 K70E 2712x1220 (x=3480/2400/1516), pass 100% ./loop.sh test (84 Python/E2E + Godot 4 + 2 Shaders + 3 Rust), export Godot Web live (pck_version=23a94c3f4266, 33M) và ghi LRN-168."
+    },
+    {
+      "id": "release-v0.21.0-city-outskirts-and-architecture-sync",
+      "timestamp": "2026-12-01T08:13:48Z",
+      "status": "completed",
+      "summary": "Chốt chính thức v0.21.0: (1) Tái cấu trúc Hiến pháp AGENTS.md (<=13KB) <-> pipelines.md, dọn sạch di sản 8A (1,426 file godot-sprite3d/aseprite, proxy SkillAnimator2D, 39 script 1 lần, file tạm/nháp), tách 5 module runtime dưới scenes/runtime/, chuẩn hóa SSOT assets/config/character_balance.json + Tab 3 Chỉ Số Nhân Vật trên localhost:8080, và hệ thống bản đồ Data-Driven assets/maps/world_registry.json đồng bộ Client <-> Headless Server <-> Cloudflare ZoneRoomDO; (2) Chốt chính thức Map 3 Bờ sông Teinan (địa hình hữu cơ bám line đỏ, vá dead-zone đỉnh gò TerrainGeometry CREST_LIP_STEP_PX=14, tối ưu tải Web -61.2% + CacheStorage dr7-godot-hash-v1); (3) Chốt chính thức Map 4 Ngoại ô thành phố (4800x1350 phẳng y=878, lối đi Map 6 tái tạo theo đúng tile mặt đất ground_tileset.png: đất cát vàng #ddcc81 + phiến đá bước xám kem #c2c0ac + cỏ xanh tự nhiên), chuẩn Header chuyển map kính mờ nổi trên cao chỉ hiện khi <=20px + khóa bấm khi ẩn + mũi tên polygon vector (AGENTS.md Điều 7.3, LRN-160..168); đồng bộ đóng gói 4 nền tảng Web/APK/IPA/Windows & CI/CD main."
+    },
+    {
+      "id": "demo-capsule-city-map5-peaceful-hub",
+      "timestamp": "2026-12-02T06:24:16Z",
+      "status": "completed",
+      "summary": "Hoàn tất 2 bản sửa chờ Owner Human Test trước khi chốt version: (1) Map 5 Thành phố Capsule demo v5 (7200x1350): đủ 6 bậc cầu thang gạch đỏ cong (946->937->928->918->909->899->889 + 6 STEPS, bổ sung bậc cuối 1414..1442 & bậc trên cùng 2006..2030, đi lên/xuống 0.00px sai số, chặn tia LOS & bóng tiếp xúc đủ từng bậc, giữ Goku SSJ1 trong Khu Hòa Bình, LRN-170); (2) Map 2 Sườn núi Teinan (image copy 3.png): triệt sạch 100% lem hiệu ứng nước lên tảng đá khô bờ trái (bãi bỏ 44 đảo nước cô lập trên bóng đá, khóa 1 thành phần sông liên thông + cắt water_ankle_rim theo đúng mép nước thật, giữ nguyên 100% SHA-256 ảnh nền/tán thông/thác/sương mù v9/11 bậc, atlas nhẹ hơn 9.73->8.78MB, LRN-171). Pass 100% ./loop.sh test + test_worker_do_parity.mjs + kiểm định OpenGL3 trước/sau và xuất live Godot Web lên localhost:8080/?tab=arena."
+    },
+    {
+      "id": "release-v0.22.0-capsule-city-and-teinan-water-fix",
+      "timestamp": "2026-12-02T06:24:16Z",
+      "status": "completed",
+      "summary": "Chốt chính thức v0.22.0: (1) Map 5 Thành phố Capsule (capsule_city, approved_official, 7200x1350 Khu Hòa Bình 0 quái/PK): mặt cắt rời đủ 6 bậc cầu thang gạch đỏ cong (946->937->928->918->909->899->889 + 6 STEPS, bổ sung bậc cuối 1414..1442 & bậc trên cùng 2006..2030, đi lên/xuống 0.00px sai số, chặn LOS & bóng tiếp xúc đủ từng bậc, LRN-170), cho phép Son Goku bật/tắt biến hình SSJ1 trong Khu Hòa Bình (khóa 100% kỹ năng/đòn đánh/boss/PK), 7 làn xe bay AmbientTrafficLayer (1 Draw Call atlas Nearest), header chuyển map dưới vỉa hè <=20px và đồng bộ 1:1 world_registry.json <-> Headless Server <-> Cloudflare ZoneRoomDO; (2) Triệt lỗi nhảy/bay chạm cổng nhánh giữa map tự chuyển cảnh (MapPortalController.gd + AGENTS.md Điều 7.3 + pipelines.md [PIPE-MAP] §5, LRN-169); (3) Phẫu thuật triệt 100% lem hiệu ứng nước lên tảng đá khô bờ trái Map 2 Sườn núi Teinan (bãi bỏ 44 đảo nước cô lập, khóa 1 thành phần sông liên thông + cắt water_ankle_rim theo đúng mép nước thật, bảo toàn 100% SHA-256 ảnh nền/tán thông/thác/sương mù v9/11 bậc, atlas gọn 9.73->8.78MB, LRN-171); (4) Dọn sạch toàn bộ ảnh nháp/feedback root & work/capsule_city_demo/, nâng SemVer v0.22.0 đồng bộ 4 nền tảng Web/APK/IPA/Windows & CI/CD main."
+    },
+    {
+      "id": "demo-capsule-city-center-map6-human-test",
+      "timestamp": "2026-12-03T05:46:27Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Đóng gói & đưa Demo Map Trung Tâm Capsule (capsule_city_center, 4800x1350, Khu Hòa Bình wy=889.0, 0 quái/PK, giữ Goku SSJ1) lên Sân Tập Godot Web localhost:8080/?tab=arena: xây dựng ForegroundPropsLayer.gd (1 Draw Call, z=80, 4 cột đèn tiền cảnh + quầng sáng vàng nhạt trên bầu đèn không rọi sàn, sửa lỗi flip_x draw_set_transform LRN-172), nâng _world_portal_layer z=85 nổi trên cột đèn, 7 làn xe bay AmbientTrafficLayer (1 Draw Call Nearest), nối 2 chiều thật Thành phố Capsule <-> Trung Tâm Capsule, cổng nhánh Đại hội võ thuật (wx=3110 click-only <=20px) & cổng phải chờ Bãi sau thành phố, đồng bộ world_registry.json <-> headless_zone_server.gd <-> Cloudflare worker.js, nén Lossy WebP Q=0.90 (.ctex 1.8MB), kiểm 6 góc nhìn OpenGL3 thật, pass 100% ./loop.sh test & test_worker_do_parity.mjs, xuất Godot Web live."
+    },
+    {
+      "id": "demo-capsule-city-center-v2-human-test",
+      "timestamp": "2026-12-03T06:25:07Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Cập nhật Demo v2 Map Trung Tâm Capsule (capsule_city_center, 4800x1350, Khu Hòa Bình wy=889.0) trên Sân Tập Godot Web localhost:8080/?tab=arena theo đủ 5 góp ý Owner (2026-12-03): (1) Nâng cấp toàn bộ cây dừa Panel 1 & Panel 2 theo đúng mẫu chuẩn image.png qua Codex CLI (0đ); (2) Bỏ toàn bộ 4 cột đèn ven đường (foreground_props.enabled=false, xóa streetlamp_atlas.png dư); (3) Giảm đúng -15.3% độ rực màu tổng thể (HSV S 148.3->125.6) cho cả bản đồ lẫn 4 mẫu xe bay; (4) Tái thiết kế Nhà thi đấu & cổng Đại hội võ thuật (wx=2972.0, click-only <=20px) sang kiến trúc mái vòm kính xanh-trắng hiện đại đồng bộ thế giới Capsule City; (5) Đổi khung cảnh bên phải lối vào thành khu đô thị sau lưng thành phố (tường bao, vòm kỹ thuật Capsule, cửa cuốn xanh, sân bê tông dẫn sang Bãi sau thành phố). Nén Lossy WebP Q=0.90 (.ctex 1.7MB), kiểm chứng 4 góc nhìn OpenGL3 thật, pass 100% ./loop.sh test & test_worker_do_parity.mjs, xuất Godot Web live."
+    },
+    {
+      "id": "fix-godot-web-range-chunked-loader-and-tab1-bandwidth",
+      "timestamp": "2026-12-03T06:43:11Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Khắc phục triệt để lỗi 'Lỗi tải Godot Web: network error' & tốc độ tải chậm trên Sân Tập localhost:8080 (LRN-173): (1) Hỗ trợ RFC 7233 HTTP Range 206 / Accept-Ranges / 416 + tăng timeout socket 45s->180s trong tools/preview/server.py; (2) Nâng cấp loader /godot-web/index.html tải index.pck theo mảnh 2 MiB x 4 luồng song song kèm tự nối lại 5 lần từng mảnh, xác minh đủ byte, cập nhật tiến độ % thật và lưu CacheStorage sạch không dùng resp.clone() teeing + retry 4 lần cho index.wasm gzip 9.8MB; (3) Dừng vòng lặp tải ngầm 13 atlas 4K Tab 1 (>30MB) tranh băng thông trong tools/preview/static/app.js; (4) Loại 4 ảnh tham chiếu gốc khỏi export_presets.cfg (index.pck gọn 41.16->38.27 MiB), re-export Godot Web, khởi động lại localhost:8080 (pck_version=b0b09b52b1fa), bổ sung unit test Range 206/416 & pass 100% ./loop.sh test."
+    },
+    {
+      "id": "demo-capsule-city-center-v3-human-test",
+      "timestamp": "2026-12-03T07:07:13Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Cập nhật Demo v3 Map Trung Tâm Capsule (capsule_city_center, 4800x1350, Khu Hòa Bình wy=889.0) lên Sân Tập Godot Web localhost:8080/?tab=arena theo Phương án 3 & góp ý Owner (2026-12-03): (1) Sửa sạch 100% dải gạch đỏ & bồn hoa mép dưới cùng (DP min-cut sắc nét feather 3px, 0 điểm mờ/lem/cắt gạch suốt 4800px); (2) Khôi phục Nhà thi đấu & cổng Đại hội võ thuật concept mái ngói xanh cổ điển v1 (tâm cổng wx=2962.0, click-only <=20px) kết hợp 100% cây dừa chuẩn image.png; (3) Nối liền 100% cầu đường trên cao sau thân cây dừa (Screenshot 2026-12-03 135337.png); (4) Gắn logo hiệu bán quần áo Dragon Ball (võ phục treo móc trong huy hiệu Capsule) trên tòa nhà đầu tiên bên trái; (5) Giữ 0 cột đèn, khu đô thị sau lưng thành phố bên phải, giảm -15.3% độ rực màu (HSV S 152.2->129.0) cho cả map & 7 làn xe bay; nén Lossy WebP Q=0.90 (.ctex 1.8MB), kiểm chứng 4 góc nhìn OpenGL3 thật, pass 100% ./loop.sh test & xuất Godot Web live."
+    },
+    {
+      "id": "demo-capsule-city-center-v4-human-test",
+      "timestamp": "2026-12-03T07:42:19Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Hoàn thiện bản chốt Demo v4 chờ Owner Human Test (2026-12-03): (1) Đổi tên hiển thị đồng bộ toàn codebase: Thành phố Capsule (capsule_city) -> Trung tâm thành phố Capsule, Trung Tâm Capsule (capsule_city_center) -> Trung tâm phía tây, đồng thời mở rộng max_w bảng kính mờ lên 420-424px chống cắt chữ; (2) Căn bảng header Đại hội võ thuật cân đối chính giữa cổng vàng (wx=2866.0, header_elev_px=274.0, portal_width_px=240.0); (3) Ghép phẫu thuật 1.14% diện tích (ix=3462..3800, iy=715..980) thêm quầy ghi danh mái ngói xanh cổ điển Dragon Ball mở trống (0 NPC tĩnh) ngay bên phải cạnh lối vào qua Codex CLI (0d API), giữ nguyên 98.86% còn lại bit-exact (cây dừa, cổng, nhà thi đấu, cầu, logo quần áo, gạch đáy, -15.3% độ rực màu); kiểm chứng 3 góc nhìn OpenGL3 thật, pass 100% ./loop.sh test & xuất Godot Web live."
+    },
+    {
+      "id": "demo-capsule-city-center-v5-human-test",
+      "timestamp": "2026-12-03T08:04:45Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Cập nhật Demo v5 Map Trung tâm phía tây (capsule_city_center) chờ Owner Human Test (2026-12-03): chuyển riêng 3 công trình (Nhà thi đấu mái vòm kính Capsule + Cổng Đại hội vòm kính vàng + Tòa báo danh nhỏ mở trống bên phải) sang kiến trúc hiện đại đồng bộ v2 qua Codex CLI (0d API), đồng thời giữ nguyên 100% lối đi vào lát đá & hàng cây dừa hai bên, cầu trên cao nối liền, logo hiệu quần áo bên trái, khu đô thị sau lưng thành phố, viền gạch đỏ-trắng và dải gạch đáy sắc nét (Max pixel diff iy>=981 = 0); căn bảng header Đại hội võ thuật cân đối chính giữa cổng hiện đại (wx=2870.0, header_elev_px=264.0, lộ trọn huy hiệu tròn vàng phía trên), giữ tên map đã đổi (Trung tâm thành phố Capsule / Trung tâm phía tây), nén WebP Q=0.90 (.ctex 1.8MB), kiểm chứng 3 góc nhìn OpenGL3 thật, pass 100% ./loop.sh test & xuất Godot Web live."
+    },
+    {
+      "id": "release-v0.23.0-west-center-and-web-range206",
+      "timestamp": "2026-12-03T08:24:33Z",
+      "status": "completed",
+      "summary": "Chốt chính thức v0.23.0: Map 6 Trung tâm phía tây (capsule_city_center, approved_official, 4800x1350 Khu Hòa Bình), đổi tên Trung tâm thành phố Capsule <-> Trung tâm phía tây, tòa báo danh hiện đại mở trống + 2 logo mặt nạ quỷ Oni có sừng, header Đại hội võ thuật cân giữa wx=2870, HTTP Range 206 Web loader (LRN-173), xử lý sạch nợ kỹ thuật & dọn /work + ảnh nháp root, đồng bộ SemVer v0.23.0."
+    },
+    {
+      "id": "budokai-interior-demo-v1",
+      "timestamp": "2026-12-04T02:10:24Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Dựng demo 2 map nội thất Nhà thi đấu Đại hội võ thuật đồng bộ concept hiện đại Trung tâm phía tây (với ngoại lệ sinh ảnh image-generator được Owner duyệt do Codex CLI AUTH_REQUIRED): (1) Map 7 Sảnh chờ ghi danh (budokai_lobby, 3200x1350 Khu Hòa Bình phẳng wy=889, quầy ghi danh hiện đại mở trống + bảng đấu hologram, cổng Logo Oni wx=1320 click-only <=20px vào Sân đấu, biên trái về Trung tâm phía tây); (2) Map 8 Sân đấu Đại hội (budokai_arena, 2400x1080 1-View K70E mở chiến đấu 0 quái, võ đài hình vuông nhô 1 bậc 954->900->954 có đai vòng màu đỏ, khán đài vòng tròn full khán giả, khán đài VIP chính giữa trên cao mở trống, cửa hầm trái wx=418 click-only về Sảnh chờ); (3) Module AmbientCrowdLayer.gd (1 Draw Call PNG Nearest 100% binary alpha, 0 spill, 25 cụm khán giả cổ vũ theo làn sóng + 18 hiệu ứng hô hào GO!/YEAH!/WOAH!/sparkles/clap/flash). Đã nối cổng live từ capsule_city_center, đồng bộ world_registry.json <-> worker.js, xác minh 6 ảnh OpenGL3, pass 100% ./loop.sh test & test_worker_do_parity.mjs, export Godot Web mới lên localhost:8080 chờ Owner Human Test."
+    },
+    {
+      "id": "budokai-interior-demo-v4",
+      "timestamp": "2026-12-04T07:08:52Z",
+      "status": "completed",
+      "summary": "Hoàn tất trọn bộ Nhóm A + Nhóm B v4 chờ Owner Human Test: (A) Hiến pháp phân khu 20 người/khu + ngủ đông khu trống + danh mục map không phân khu trên AGENTS.md/pipelines.md/ADR-0001/world_registry.json/headless_zone_server.gd/worker.js; mặt đất lobby=968 & arena ring=856/outer=944, vách bậc rắn 496..526/1874..1904 (0px tràn), lan can VIP Nearest 100% alpha cứng, Kiosk Bảng đấu thời gian thực, Tivi trực tiếp lên 2 Khán đài đặc biệt 10+10=20/khu chỉ đi bộ Hòa Bình; (B) Tái tạo bằng image-generator Antigravity: npc_satan 6f toàn thân (Sobel 253.255, 1px, 100% alpha), npc_blv 12f bình luận liên tục (Sobel 340.118, 1px, 100% alpha) và lồng kiến trúc AI 2 Khán đài đặc biệt vào budokai-arena-bg.png (134 cụm khán giả thật, 0px lem). Pass 100% ./loop.sh test, test_worker_do_parity.mjs và ./loop.sh web-export."
+    },
+    {
+      "id": "budokai-registration-npc-v1",
+      "timestamp": "2026-12-05T01:27:08Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Hoàn tất NPC bán vé ghi danh Đại hội (npc_ghi_danh 6f native 1px via Codex CLI, Sobel 455.676, single_px=0.9921, alpha=100%, stance_mid=79.5..80.5) ngồi trong trạm đầu cửa Đại hội trên Trung tâm phía tây (wx=3388, z=-16 sau mặt nạ quầy vàng z=-15) + hộp thoại tương tác BudokaiRegistrationModal + cập nhật cả Thua (KO, registered=false) lẫn Thắng (registered=true, registered_waiting) tự rời sàn về Sảnh chờ trên Client/Headless Server/Cloudflare Worker DO; cơ chế giải đấu chính thức giữ PENDING chờ test nhiều player; pass 100% ./loop.sh test + test_worker_do_parity.mjs, live Godot Web pck=6fa5544747ca trên localhost:8080 chờ Owner Human Test."
+    },
+    {
+      "id": "budokai-npc-rpg-ui-menu-v2",
+      "timestamp": "2026-12-05T02:00:39Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Cập nhật 3 NPC (npc_ghi_danh 5f ghi sổ + 1f #5 tương tác, npc_satan 7f bỏ #1 chèn 2f cười, npc_blv 12f 200ms), RPG UI-Kit theo image copy 10.png + hiệu ứng bấm nút 60FPS, nút Open Menu + bảng 13 icon đúng thứ tự, giữ header chuyển map kính mờ thuần; pass ./loop.sh test + worker parity, live Web pck=d4fe2a8362d2"
+    },
+    {
+      "id": "pipe-ui-parchment-icons-analog-v1",
+      "timestamp": "2026-12-05T03:10:21Z",
+      "status": "ready_for_owner_human_test",
+      "summary": "Hoàn tất [PIPE-UI] 3 concept chuẩn (11 Parchment & Timber 12 PNG, 12 System Icons 16 PNG, 13 Skill Icons 26 PNG), HUD siêu tối giản + Menu 15 icon có Avatar xóa phông trên Header + Map/Debuging modals, Analog 1/6 Dynamic Floating bám tay, NPC Ghi danh 6f vòng lặp ghi sổ mượt; pass full test & export Godot Web live"
+    },
+    {
+      "id": "release-v0.24.0-finalized",
+      "timestamp": "2026-12-05T03:31:19Z",
+      "status": "completed",
+      "summary": "Chốt chính thức v0.24.0: Cụm Đại hội Võ thuật + 3 NPC 1px, chuẩn [PIPE-UI] 3 mốc (11/12/13), HUD siêu tối giản + Menu 15 icon Avatar xóa phông + Map/Debuging + Analog 1/6 bám tay, sửa 6 lỗi logic sau kiểm toán & dọn sạch 169.2 MB rác"
+    },
+    {
+      "id": "demo-city-back-alley-v1",
+      "timestamp": "2026-12-05T04:54:36Z",
+      "status": "in_progress",
+      "summary": "Dựng demo concept map chiến đấu Sau lưng thành phố (city_back_alley, 2400x1350 = 1/2 Trung tâm phía tây, hẻm tối sau cao ốc có thùng rác/nắp cống/rác thải, cuối hẻm nối Bãi rác phía tây, 0 quái, phân khu 20 khu x 20 người, nối 2 chiều từ Trung tâm phía tây, pass ./loop.sh test + worker parity + live Godot Web localhost:8080) — chờ Owner duyệt concept"
+    },
+    {
+      "id": "demo-city-back-alley-v2",
+      "timestamp": "2026-12-05T05:42:52Z",
+      "status": "in_progress",
+      "summary": "Nâng cấp demo concept v2 map Sau lưng thành phố (city_back_alley, 3600x1350): mở rộng +1200px trái chuyển tiếp sáng từ Trung tâm phía tây sang hẻm tối (0% vết nối), thêm AmbientSmokeLayer 1-Draw-Call 14 luồng khói cống bốc mùi động trên 3 nắp/rãnh cống & ống xả sông, chuyển cổng Bãi rác phía tây (⬆ click-only <=20px) vào đúng giữa cánh cửa lưới @wx=3115 nhìn thẳng ra bãi rác trên con sông bẩn thỉu; pass 100% ./loop.sh test + worker parity + live Godot Web localhost:8080"
+    },
+    {
+      "id": "release-v0.25.0-finalized",
+      "timestamp": "2026-12-05T06:03:03Z",
+      "status": "completed",
+      "summary": "Chốt chính thức v0.25.0: Map chiến đấu Sau lưng thành phố (city_back_alley 3600x1350 approved_official, chuyển tiếp sáng->tối đầu trái 0% vết nối, vá sạch lem vỉa đỏ-trắng, AmbientSmokeLayer 14 luồng khói cống động 1-DC, cổng giữa map Bãi rác phía tây @wx=3115 mở ra bãi rác sông bẩn, WorldMapModal ScrollContainer, đồng bộ 1:1 Worker DO & dọn sạch rác demo)"
+    },
+    {
+      "id": "west-junkyard-demo-v1",
+      "timestamp": "2026-12-05T07:25:34Z",
+      "status": "ready_for_owner_review",
+      "summary": "Demo v1 Map chiến đấu Bãi rác phía tây (west_junkyard 4800x2700 — ngang Trung tâm phía tây, cao gấp đôi 2700px, pending quái, 20 khu x 20 người + ngủ đông): 2 bề mặt tương tác gồm đáy kênh nước bẩn tương tác giống thác nước (wy=2220, wade 7px, tốc độ 1.0x, dirty_water_surface 8f C∞ tiled, dirty_water_ankle_rim tàng hình liền mạch, dirty_water_splash 13f nâu-rêu + 30 rác trôi 2 làn FloatingDebrisLayer) và 16 sàn khung sắt lưới thép One-Way ModularPlatformLayer (5 sàn tầng trên wy=860..945 cao hơn 1/2 map + 11 sàn trung chuyển né trọn 6 ống cống tròn + 12 luồng khói cống AmbientSmokeLayer), hậu cảnh thành phố tối nối 3 mảnh 0% vết ghép qua local:codex-cli, cổng 2 chiều từ Sau lưng thành phố @wx=3115 spawn (-80,940) tầng trên, pass 100% ./loop.sh test & worker parity, chờ Owner duyệt demo trên localhost:8080."
+    },
+    {
+      "id": "west-junkyard-demo-v2",
+      "timestamp": "2026-12-05T08:15:29Z",
+      "status": "ready_for_owner_review",
+      "summary": "Demo v2 Bai rac phia tay (4800x2700): concrete->steel left entry, anti-flicker linear_mipmap 7-piece atlas, 16 solid 4-way platforms (one_way=false), strictly 2 wall brackets/platform, jagged broken ends, steel->wet bluestone right exit (image copy.png), dual right portals (Vung da xanh + Ha luu cong ngam); all tests + Web export (pck ab1d59be7b37) PASS"
+    },
+    {
+      "id": "west-junkyard-demo-v3",
+      "timestamp": "2026-12-05T08:40:18Z",
+      "status": "ready_for_owner_review",
+      "summary": "Demo v3 Bai rac phia tay: fixed broken-edge mid-air float (solid_inset=32px + foot_pad=4px), removed 2 transition tiles -> pure 5-piece linear_mipmap steel grating flush 0px to both upper transition edges (-244..4564); all tests + Web export (pck a39c38cc19b3) PASS"
+    },
+    {
+      "id": "lower-sewer-demo-v1",
+      "timestamp": "2026-12-07T01:33:53Z",
+      "status": "completed",
+      "summary": "Demo v1 Ha luu cong ngam (lower_sewer 3600x1350 giong het city_back_alley): 2-panel Codex CLI DP min-cut 0-seam (waterline iy=944/wy=734, bed_y=889), semi-translucent 8f C-inf sewer water preserving 4 warm lamp reflections, ankle rim z=31, 13f dirty splash, 20 floating debris 2 lanes, 10 culvert+sluice smoke plumes; 2-way LIVE portal with west_junkyard canal bottom @y=2220; OpenGL3 QA + ./loop.sh test + worker DO parity + Web export (pck e6141f2bd0c5) PASS"
+    },
+    {
+      "id": "power-substation-demo-v1",
+      "timestamp": "2026-12-07T02:02:42Z",
+      "status": "completed",
+      "summary": "Demo v1 Tram bien ap (power_substation 3600x1350 giong het lower_sewer, doi ten & noi 2 chieu LIVE cong tren-phai Bai rac phia tay @y=940): 2-panel Codex CLI 0-seam buoi chieu chuyen mua + nen dat da soi + 5 rao gay kich thuoc khong co dinh (SOLID 4-way, 0 magenta pockets/spill) + mua lac rac 136 giot/46 vong nuoc + 10 diem set dien cao ap (6 sprite Codex CLI); full tests + Web export PASS"
+    },
+    {
+      "id": "power-substation-demo-v2",
+      "timestamp": "2026-12-07T03:43:04Z",
+      "status": "completed",
+      "summary": "Demo v2 Tram bien ap (5400x1900 = 3600 + 1800 (+1/2)): noi 0-seam ho no ban kinh 500px/sau 500px (y=889->1389) di bo 2 chieu + 14 luong khoi tro nhe + mua bam day ho + khu hoang tan noi cong pending Thi tran Kaisa + 15 khoi tile xa/mai nghieng ran 2 mat khong du khoi (5 gian/thap Tram bien ap + 4 mai do nat Kaisa); full tests + OpenGL3 QA + Web export PASS"
+    },
+    {
+      "id": "power-substation-v0.28.0",
+      "timestamp": "2026-12-07T04:19:45Z",
+      "status": "completed",
+      "summary": "Chốt chính thức Map chiến đấu Trạm biến áp (power_substation, 5400x1900 = 3600 khu Trạm biến áp + 1800 (+1/2) khu hố nổ & hoang tàn chiến tranh, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống): 3 tấm Codex CLI ghép DP min-cut 0-seam (crater_seam_col_diff_mae=4.524, WebP Q=0.90), 5 rào sắt gãy SOLID 4 chiều kích thước biến thiên (0 magenta pockets/spill), 15 khối tile xà/mái nghiêng rắn 2 mặt không dư khối (9 đoạn phủ đủ 5 giàn/tháp Trạm biến áp + 6 đoạn phủ 4 mái/sân thượng bê tông khu hoang tàn Kaisa), hố vụ nổ bán kính 500px / sâu 500px (wx=3520..4610, wy=889->1389) đi bộ mượt 2 chiều qua walkable floor_profile, 14 luồng khói tro nhẹ hậu vụ nổ (6 sprite Codex CLI), 10 điểm sét điện cao áp (6 sprite Codex CLI), hệ mưa tuần hoàn chu kỳ hằng 1200x1080 đồng đều toàn map không bắn ngược (50 hạt/ô + 68 vòng nước bề mặt), nối 2 chiều LIVE với cổng trên-phải Bãi rác phía tây (@y=940) và cổng pending mép phải Thị trấn Kaisa; dọn sạch work/power_substation_demo/ & ảnh feedback root, ghi LRN-187/188, đồng bộ SemVer v0.28.0 toàn stack & 4 nền tảng."
+    },
+    {
+      "id": "kaisa-town-demo-v1",
+      "timestamp": "2026-12-07T04:59:21Z",
+      "status": "ready_for_owner_review",
+      "summary": "Demo v1 Thị trấn Kaisa (kaisa_town, 4800x1350 bằng Trung tâm phía tây): nối LIVE 2 chiều từ Trạm biến áp, 0 mưa, 15 lửa cháy + 3 vùng hậu quả vụ nổ (AmbientFireLayer.gd) + 14 khói chiến tranh, 2 hố nổ đi bộ (y=954 & y=920), 5 tile đổ nát mặt đất + 10 tile nghiêng trên không/nhà đổ 2 mặt 0 dư khối, pass 100% test & live localhost:8080"
+    },
+    {
+      "id": "kaisa-town-demo-v2",
+      "timestamp": "2026-12-07T05:51:39Z",
+      "status": "ready_for_owner_review",
+      "summary": "Demo v2 Thị trấn Kaisa (4800x1350): dựng lại đúng concept chạng vạng bê tông đổ nát nửa cuối Trạm biến áp (không sao chép ảnh mẫu), 3 hố nổ sâu đi bộ 2 chiều (157/183/163px), 3 khối nhà cao tầng đổ nghiêng mở không ngõ cụt (0 dư khối) + 5 tile nhà đổ mặt đất đồng màu, shader lửa thể tích 60FPS mượt không ghép ảnh (AmbientFireShader.gdshader: 14 lửa + 3 vùng nứt nóng hố nổ) + 16 khói chiến tranh, 0 mưa, pass 100% test & live localhost:8080"
+    },
+    {
+      "id": "kaisa-town-demo-v3",
+      "timestamp": "2026-12-07T06:40:10Z",
+      "status": "ready_for_owner_review",
+      "summary": "Kaisa Town Demo v3 (4800x1350): removed all red-X obstacles/wedges, replaced strictly with 3 Owner green-wireframe collapsed skyscrapers (4 zero-excess 2-sided solid slabs, bot_y<=758 unobstructed road), thinned distant horizon while keeping approved sky/midground/3 deep craters/volumetric shader fire, added 6 war-torn burned trees & exploded/overturned Capsule cars (10 placements, ForegroundPropsLayer static-cull fixed + linear_mipmap), 12 strictly logical fires + 3 crater blasts + 16 smoke plumes, no rain; 6 OpenGL3 QA shots verified; web-export pck=83e8658e1647, loop.sh test, worker DO parity & frontend WASM E2E all PASS exit 0."
+    },
+    {
+      "id": "kaisa-town-demo-v4",
+      "timestamp": "2026-12-07T07:21:32Z",
+      "status": "ready_for_owner_review",
+      "summary": "Kaisa Town Demo v4 (4800x1350): upgraded all 3 Owner green-line collapsed skyscrapers to FULL CLOSED SOLID BOX POLYGONS (solid_polygon in TerrainGeometry.gd + ArenaSandbox.gd, blocking walk/fly/projectiles through building bodies with 0px excess hitbox, forcing players to climb/fly over), added 60FPS eerie dark-cloud storm lightning (AmbientLightningShader.gdshader + AmbientLightningLayer.gd, 6 staggered storm cells, volumetric in-cloud sheet glow + 3-branch forked bolts, z=-18); verified 6 OpenGL3 QA shots, test_compatibility_shaders.gd (lightning_peak=4015, quiet=0), 9.14h Demo v4, web-export, worker DO parity & frontend WASM E2E all PASS exit 0."
+    },
+    {
+      "id": "kaisa-town-demo-v5",
+      "timestamp": "2026-12-07T08:03:05Z",
+      "status": "completed",
+      "summary": "Kaisa Town Demo v5 (4800x1350): fixed solid_polygon corner-stuck bug in TerrainGeometry.gd (never block moving away from obstacle + synced [head_y+3, foot_y-3] band + 1px clearance), shifted Skyscraper #1 flush down +84px onto foreground red floor line via Codex CLI (bash.00, seam_12_dp_mae=3.314, left substation lock preserved) + realigned 2 bottom window fires, lowered Building #2 (y=596..622) & Building #3 (y=696..710) roof walk planes 1:1 to Owner's red lines in image copy 5.png (zero floating boots), aligned Crater #2 left rim to exact rocky lip x=1860 per image copy 6.png; verified 6 OpenGL3 QA shots, 9.14h Demo v5 (incl. Tapion & Goku anti-stuck corner-drop tests), Compatibility Shaders, Worker DO parity & Frontend WASM E2E all PASS exit 0."
+    },
+    {
+      "id": "kaisa-town-demo-v6",
+      "timestamp": "2026-12-07T10:13:33Z",
+      "status": "completed",
+      "summary": "Kaisa Town Demo v6 (4800x1350, sha 635f86b0dd9a): fixed all 5 Owner-boxed visual defects in image copy 7.png & image copy 8.png via 3 surgical local:codex-cli edits (bash.00, left_substation_lock_diff_px=0.0, seam MAEs 3.483/3.083/3.504) + re-grounded all 10 props & 12 fires: removed displaced Bldg #1 left lamppost & overhanging shelf, restored straight flat road curb (0% purple void, 0% upward dirt spill) & ruined Kaisa midground buildings behind mid burning tree, removed both roof-mounted lampposts on Bldg #2, eliminated broken double-horizon sky band, restored ruined Kaisa midground buildings right of Bldg #3 keeping east lamppost grounded on curb, and grounded all 10/10 trees & cars on solid flat ground with zero floating/crater overhang/lamppost/guardrail overlap; verified 6 OpenGL3 1920x1080 QA shots, ./loop.sh web-export, ./loop.sh test, test_worker_do_parity.mjs & test_frontend_wasm_e2e.mjs all PASS exit 0."
+    },
+    {
+      "id": "v0.29.0-kaisa-town-release",
+      "timestamp": "2026-12-07T10:26:39Z",
+      "status": "completed",
+      "summary": "Chốt chính thức Map chiến đấu Thị trấn Kaisa (kaisa_town, 4800x1350, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống): 3 tấm Codex CLI + 3 bước phẫu thuật v6 ghép DP min-cut 0-seam (left_substation_lock_diff_px=0.0, seam MAEs 3.483/3.083/3.504, WebP Q=0.90), 3 tòa nhà cao tầng đổ rắn khép kín solid_polygon trong TerrainGeometry.gd (chặn đi bộ/bay/đạn Cyrus-Beck 0px dư khối, chống kẹt góc mọi chiều cho Tapion/Goku, mặt mái 2.5D khít giày: Tòa #1 chạm sàn y=889..905, Tòa #2 y=596..622, Tòa #3 y=696..710), 3 hố vụ nổ sâu đi bộ 2 chiều (157/183/163px, mép Hố #2 chuẩn x=1860), 10 vật trang trí cây cháy/xe lật (ForegroundPropsLayer linear_mipmap 100% bám nền phẳng, 0 bay/đè cột đèn/lan can/miệng hố), 12 điểm lửa shader FBM 60FPS + 3 hố cháy tàn dư (AmbientFireShader), 6 ổ sấm chớp mây đen 1 Draw Call (AmbientLightningShader), 16 luồng khói chiến trường (AmbientSmokeLayer), 0 mưa, nối 2 chiều LIVE với mép phải Trạm biến áp (@(4960,889) <-> @(-100,889)); dọn sạch work/kaisa_town_*, 9 ảnh feedback root + .import & 10 ảnh nguồn nháp v1/v2, ghi LRN-189..193, đồng bộ SemVer v0.29.0 toàn stack & 4 nền tảng."
+    },
+    {
+      "id": "v0.29.0-audit-plan-a",
+      "timestamp": "2026-12-08T01:34:33Z",
+      "status": "completed",
+      "summary": "Kiểm toán & vá toàn diện lỗi nền tảng Phương án A chuẩn ADR-0001 trước Map #15 (LRN-194): Budokai fighting disconnect forfeit+hibernation (C1), LOS solid_polygon/walkable+atomic check-before-mana Client<->Headless<->Worker DO (H1), hard cap 20/khu+pin khu võ sĩ/khán giả (H2), chặn player_pve_state Khu Hòa Bình/0-quái/tự KO (H3), portal spawn_x/y không rubber-band (H6), xóa pk_special_mode_override khi rời Đại hội (H7), SSOT min_flight_y/short_name trong world_registry.json (H8), triệt kẹt 2 chiều đầu xà nghiêng TerrainGeometry, sửa flip LRN-172 AmbientSmoke/Traffic, bỏ fallback cây/bậc rocky_plateau trên map mới, nâng WorldMapModal ScrollContainer ngang cho 15-35 map, khóa _BUNDLES_BUILD_LOCK chống cold-disk stampede & nén WebP Q=0.9 kaisa-town-bg.jpg (2.26MB->502KB). Pass 100% ./loop.sh test (85 Python + 15 Godot + 2 OpenGL3 Shaders + 3 Rust), test_worker_do_parity.mjs & test_frontend_wasm_e2e.mjs."
+    },
+    {
+      "id": "v0.29.0-audit-batch-2",
+      "timestamp": "2026-12-08T01:52:28Z",
+      "status": "done",
+      "summary": "Completed Batch 2 combat/physics/UI hardening (H4/H5/H9/M1-M6 + platform-aware drops/teleports/Boss/Auto-Approach + modal input lock + Tapion attack_10 60dmg + LRN-195); all tests pass exit 0 pre-push"
+    },
+    {
+      "id": "v0.29.0-map15-west-kaisa-demo-v1",
+      "timestamp": "2026-12-08T02:19:35Z",
+      "status": "done",
+      "summary": "Built Map #15 west_kaisa_town (Phia tay thi tran Kaisa 4800x1350 Demo v1) via antigravity:image-generator per Owner choice 2; 5 closed solid_polygon fallen buildings + golden sand pits + 6 props + light morning smoke/4 embers + 2-way kaisa_town portal + LRN-196"
+    },
+    {
+      "id": "v0.29.0-map15-west-kaisa-demo-v2",
+      "timestamp": "2026-12-08T04:34:20Z",
+      "status": "done",
+      "summary": "Completed Map #15 west_kaisa_town Demo v2 (4800x1350 2.5D sandstone cliff + lead-gray overcast clouds + 0-seam 3-panel DP stitch MAE 1.651/3.763 + wy=889 parity with kaisa_town + 3 closed ramp-accessible solid_polygon buildings + 5 sand-harmonized grounded props + right-to-left wind-aligned smoke/embers + Gió Cát Bay -5% debuff + TerrainGeometry ramp-foot dead-zone fix LRN-197); 100% PASS ./loop.sh test + worker parity + Godot Web live on localhost:8080"
+    },
+    {
+      "id": "v0.29.0-map15-west-kaisa-demo-v3",
+      "timestamp": "2026-12-08T05:02:48Z",
+      "status": "done",
+      "summary": "Upgraded Map #15 west_kaisa_town to Demo v3 via local:codex-cli (5760x1350 = +20% coastal ruined beach with windblown/charred/burning coconut palms + live 60FPS burning palm fires & wind-aligned smoke, gradual gray->sand burial wy=889, kaisa_town sloping ground cross-section, 3 front-plane tilted solid_polygon buildings, 4 grounded props, dy=0 DP seam MAEs 2.522/2.680/3.639, Gió Cát Bay -5%, LRN-198); 100% PASS ./loop.sh test + worker parity + live localhost:8080"
+    },
+    {
+      "id": "v0.29.0-map15-west-kaisa-demo-v4",
+      "timestamp": "2026-12-08T06:16:36Z",
+      "status": "done",
+      "summary": "Upgraded Map #15 west_kaisa_town to Demo v4 via local:codex-cli (5760x1350, dy=0 DP seam MAEs 3.527/3.887/3.051, sha=bfc38f78770d): 6 front-edge solid_polygon buildings flush on Owner red line wy=889 (2x density), 4 deep excavated craters (129/106/103/99px), smooth 4-panel gradual sky transition, towering stratified coastal rock outcrops (up to wy=245), 6 towering coconut palms (340-480px tall, roots strictly above walking floor wy=840-842 < 889), 4 flat-grounded props, 14 smoke + 6 fires + Sandstorm -5% unified left_to_right, LRN-199; 100% PASS ./loop.sh test + worker parity + live localhost:8080"
+    },
+    {
+      "id": "v0.29.0-map15-west-kaisa-demo-v5",
+      "timestamp": "2026-12-08T06:57:43Z",
+      "status": "done",
+      "summary": "Upgraded Map #15 west_kaisa_town to Demo v5 via local:codex-cli matching Owner blueprint image copy 3.png (5760x1350, dy=0 DP seam MAEs 3.031/3.018/2.801, sha=b0bf5d0620fc): bright overcast silver-gray daylight sky, pure golden desert sand, safe flat spawn runway (-140,889), 5 blueprint solid_polygon buildings (horiz/tilted-R/upright/80%-buried-horiz/tilted-L, 0 V-cleft dead ends), 3 curved sand craters (86/79/83px), subtle breathable distant background, gradual beach with tall jutting sea reefs, 6 towering palms (roots wy=842 < 889) with full-canopy roaring organic fire, freshly regenerated overcast color-matched v5 props sheet, LRN-200; 100% PASS ./loop.sh test + worker parity + live localhost:8080"
+    },
+    {
+      "id": "v0.29.0-map15-west-kaisa-demo-v6",
+      "timestamp": "2026-12-08T08:02:02Z",
+      "status": "done",
+      "summary": "Nang cap Map #15 west_kaisa_town Demo v6 (5760x1350, local:codex-cli bash API, SHA-256 6eeb17f28368): ket hop 1:1 concept sang overcast + hau canh 3 lop Capsule + cat vang/ho no/vun do nat/cua hang cua image copy 4.png voi ket cau 5 toa nha solid_polygon + 3 ho cat + hanh lang spawn (-140,889) an toan cua image copy 3.png & v5; bo bien lui sau Lop 2, 5 khoi da tang bien mat phang dung duoc (0 da nhon), lua 2 cay dua chay 100% live 60FPS 9 nguon GPU (0 lua tinh de nen) + 14 khoi than cuon + 4 prop v6 dong mau + Gio cat -5%; full web-export + ./loop.sh test + Worker DO parity PASS exit 0"
+    },
+    {
+      "id": "v0.29.0-map15-west-kaisa-demo-v7",
+      "timestamp": "2026-12-08T08:53:02Z",
+      "status": "done",
+      "summary": "Nang cap Map #15 west_kaisa_town Demo v7 theo image copy 5.png (5760x1350, local:codex-cli bash API, SHA-256 f9d78cbe33ed, DP seam MAEs 2.618/3.705/2.354): mat san khop <1px line do (bo trai wy=830, day Ho #1 wy=904, cong kaisa_town spawn_y=830), xoa dai xanh/hong gat goc trai chuyen em may xam xit overcast, thay nui dao bang 6 tru da ngam dang dai cao ~2x Goku o bien Lop 2 (giu 100% 9 lua 60FPS + 14 khoi + Gio cat -5%), bo sung giai phong WEBGL_lose_context chong tran GPU; full web-export + ./loop.sh test + Worker DO parity PASS exit 0"
+    },
+    {
+      "id": "v0.29.0-map15-west-kaisa-demo-v8",
+      "timestamp": "2026-12-10T01:14:45Z",
+      "status": "done",
+      "summary": "Nang cap Map #15 west_kaisa_town Demo v8 theo image copy 6.png (5760x1350, local:codex-cli 0d API, SHA-256 4747760c15ab, DP seam MAEs 2.618/3.705/0.000): khac phuc chuyen canh dot ngot thanh pho->bien sau Toa #5 bang bo vinh cong + cau vuot gay do doc + mat bien he mo tu ben trai Toa #5 noi lien duong ke da co bac thang + nhip cau gay ben phai ra 6 tru da ngam ~2x Goku (dich prop_diner_coastal_edge wx=4055 de lo tron bac thang, giu 100% line do wy=830/904, 5 toa ran, 3 ho, 6 dua, 9 lua 60FPS + 14 khoi + Gio cat -5%); 4 anh GL3 1920x1080 + web-export + ./loop.sh test + Worker DO + Frontend E2E PASS exit 0"
+    },
+    {
+      "id": "v0.30.0-west-kaisa-town-release",
+      "timestamp": "2026-12-10T01:35:46Z",
+      "status": "completed",
+      "summary": "Chốt chính thức Map chiến đấu Phía tây thị trấn Kaisa (west_kaisa_town, 5760x1350, approved_official, pending quái 0, 20 khu x 20 người/khu + ngủ đông khu trống) & gói gia cố nền tảng Plan A + Batch 2: toàn cảnh 4 tấm Codex CLI 0đ ghép DP min-cut 0-seam (dy=0, seam MAEs 2.618/3.705/0.000, WebP Q=0.90) với chuyển cảnh tự nhiên Thành phố → Vịnh biển → Đường kè đá có bậc thang + nhịp cầu gãy → 6 trụ đá ngầm ~2× Goku ở biển Lớp 2; mặt sàn khớp <1px line đỏ (bờ tây wy=830, Hố #1 wy=904, Hố #2 wy=942, Hố #3 wy=974), bầu trời overcast trái hài hòa, 5 tòa nhà đổ rắn khép kín solid_polygon (wk_bldg1..5), 4 prop overcast bám cát phẳng, 6 cây dừa ven biển với 9 nguồn lửa GPU live 60FPS (0 lửa tĩnh) + 14 luồng khói than + hiệu ứng Gió cát -5% (AmbientSandstormLayer/Shader), nối 2 chiều LIVE với Thị trấn Kaisa (@(4505,889) <-> @(-140,830)); kèm vá nền tảng Plan A/Batch 2 (Budokai forfeit+hibernation, LOS solid_polygon/atomic mana, cap 20/khu, WorldMapModal scroll ngang 15-35 map, chống rò rỉ WEBGL_lose_context); dọn sạch work/ (v1..v8), 7 ảnh feedback root + .import & 26 ảnh nháp source/ sau audit 0 tham chiếu, ghi LRN-194..203, đồng bộ SemVer v0.30.0 toàn stack & 4 nền tảng."
+    },
+    {
+      "id": "v0.30.0-map16-black-beach-demo-v1",
+      "timestamp": "2026-12-10T02:21:10Z",
+      "status": "done",
+      "summary": "Dung Map #16 cuoi nhanh tay Bo bien den (black_beach, Demo v1, 4320x1350 = 3/4 west_kaisa_town, local:codex-cli 0d API, DP seam MAEs 4.359/2.044, SHA-256 dbd25bade51d): nua trai cat chuyen vang->cat den am + 7 prop bien (xuong vo, neo gi, luoi rach, xac ca, vo oc/so, phao/thung, 0 hoc hong 100% alpha); nua phai noi bien chuyen sac xanh nhat->xanh dam/den voi song danh bo ra vao 8f + ankle rim + toe nuoc 13f + 6 mom da ngam ran 4 chieu solid_polygon cao thap xen ke (94/241/349/149/301/193px); bau troi xam xit + mua nang hat thoang tam nhin (148 drops/tile, 165 vong nuoc) + co che giam chinh xac 10% TRUOT/MISS dong bo Client<->Server<->Worker DO; cong 2 chieu LIVE Phia tay Kaisa <-> Bo bien den (right=null map cuoi nhanh tay); 5 anh GL3 1920x1080 + web-export + ./loop.sh test (9.14l) + Worker DO (2r) + Frontend E2E PASS exit 0"
     }
   ],
   "quick_resume_commands": [
@@ -1089,10 +1959,10 @@
     "./loop.sh test"
   ],
   "session_resume": {
-    "next_action": "Đã chốt Floating Camera v0.16.0 (11/11 nhân vật), dọn sạch review/ và /work; sẵn sàng nhiệm vụ mới.",
-    "asset_status": "11/11 nhân vật + Bộ 7 Ngọc Rồng 1x (32x32) + Shenron Summon v5 giữ nguyên SHA-256; đã dọn sạch review/, work/ và file nháp root.",
+    "next_action": "Chốt v0.19.0 (Son Goku PIPE-023 + Tapion PIPE-024 + Cell Arena), chạy QA subagent độc lập trước khi push CI/CD 4 nền tảng.",
+    "asset_status": "13/13 nhân vật (gồm Son Goku 35 clips + Tapion 30 clips cắt gọn) + Cell Arena 1-view K70E + Bộ 7 Ngọc Rồng + Shenron Summon v5; đã dọn sạch review/tapion_demo/, tapion/, Genki/, work/ và ảnh mẫu gốc.",
     "architecture_adr": "docs/adr/0001-architecture-and-scale-roadmap.md",
-    "approval_file": "assets/floating_camera/owner_approval.json",
+    "approval_file": "assets/tapion/owner_approval.json",
     "ritual_approval_file": "assets/rituals/shenron_summon/owner_approval.json",
     "cleanup_report": "docs/releases/v0.16.0-release-finalization.json",
     "verification": "tests/test_compatibility_shaders.gd",
@@ -1110,7 +1980,7 @@
     "review_evidence": "docs/contracts/",
     "latest_delivery": "assets/roster.json",
     "preview_url": "http://localhost:8080/?tab=arena",
-    "local_version": "0.16.0",
+    "local_version": "0.20.0",
     "handoff_guide": "docs/adr/0001-architecture-and-scale-roadmap.md"
   },
   "approved_workflows": [
@@ -1316,6 +2186,49 @@
       "prefab_sha256": "6f3528518baed67d3bd12cd7d64da196a46a0575f917cd6531843c4bfa3b3973",
       "revision": "size70x74-idle-phase-v1 / v0.16.0",
       "summary": "Floating Camera v0.16.0 (quái bay 70x74 1-pass Nearest từ 20x24 nguồn gốc, 13 màu RGB, alpha 100%, 0 pockets/spill, idle=walk nối pha mượt, 150 px/s tại flight_default_y=300, đạn projectile_fx top_level +X, AI attack_light fallback >=50px)."
+    },
+    {
+      "id": "PIPE-022",
+      "character_id": "songoku",
+      "display_name": "Son Goku",
+      "approved_at": "2026-11-21T08:36:13.899612+00:00",
+      "approval_file": "docs/releases/songoku-v0.18.0-approval.json",
+      "atlas_sha256": "28bd7f6ad319baa34d3af73a743f0681526ad57f98bdb92c72af529d6b3ec9f0",
+      "tres_sha256": "b5d45d0c1f3aafdb2b45830bd27684f8bf80394e9fa10a8d26ea9f81902756e8",
+      "prefab_sha256": "4a77fbf793b4fc7bc41881cb0420f920eabdbb3b7732735939b0cdf6478a5bbc",
+      "revision": "phase2-v10.6-final / v0.18.0",
+      "summary": "Son Goku Hero v0.18.0 (34 clips thân 196 frames trên 1 trang 4090x4090 Nearest 60Hz + 14 clips FX độc lập 1 trang; 24/24 Base Lock, khóa stance_mid, kame_ground_up gọn theo #5, agu_06 cầu nối & agu_07 đứng tấn 2 tay lên trời chuẩn #2, atomic_ground [90x6,100,90]ms & atomic_ground_up [90x7,100]ms, va chạm địa hình Điều 7.8, HUD Sân Tập kính mờ & fix đồng bộ online).",
+      "superseded_by": "PIPE-023",
+      "archived_atlas_purged": true
+    },
+    {
+      "id": "PIPE-023",
+      "character_id": "songoku",
+      "display_name": "Son Goku",
+      "approved_at": "2026-11-26T08:05:09.802381+00:00",
+      "approval_file": "assets/songoku/owner_approval.json",
+      "supersedes": "PIPE-022",
+      "atlas_sha256": "fad40dd11f7d7dce7ddbac8ce33c50cbce7d120fe8961037b022c2c6bee9acd6",
+      "tres_sha256": "97d53c6dbf8e744f282fc482cc67dc384cae68c0783e22399f990efd14d2ce3b",
+      "prefab_sha256": "4a77fbf793b4fc7bc41881cb0420f920eabdbb3b7732735939b0cdf6478a5bbc",
+      "genki_fx_atlas_sha256": "ee47e4e7a3eb6aca6418c8b4bf20485a75a79bcbf535e7f71aff5f6625c6dfd9",
+      "genki_fx_tres_sha256": "6970661fc4c4d0e0f304d89097493d214c42761b7284249f48a11fbe8b4887b7",
+      "revision": "genki-v2-round5-final / v0.19.0",
+      "summary": "Son Goku Hero v0.19.0: thêm 10f genki_cast + 27f genki_fx đơn điệu 6->192px giữ đủ tia tụ lực xanh, AI sinh tồn (<30% hồi máu, <10% khiên), Đấu Trường Cell 1-view K70E 2400x1080; giữ nguyên 24/24 Base Goku lock."
+    },
+    {
+      "id": "PIPE-024",
+      "character_id": "tapion",
+      "display_name": "Tapion",
+      "approved_at": "2026-11-26T08:05:09.802381+00:00",
+      "approval_file": "assets/tapion/owner_approval.json",
+      "atlas_sha256": "ee9b4f059e8ebdb811520263922f2c2b90beed3b76eb5a8043101306aae7a96d",
+      "tres_sha256": "bebf8f619aafe2a2fb71459be9ec2149812e43fd6e977c8dbd73c150a6c1aab1",
+      "prefab_sha256": "e50816e84c951a866c2475adf613510afbf614772d56847276db262f0d417fa0",
+      "skills_fx_atlas_sha256": "66519055a9f2e3604c3ed24cbff8827e0dd55afcd083b1867b7cee5cc399713e",
+      "skills_fx_tres_sha256": "cd4f49bfc6b88ba4b0ea75455e4c31103eccb7cf0987c2be18c5d438ad5b71c0",
+      "revision": "pruned-30body-19fx-final / v0.19.0",
+      "summary": "Tapion Hero v0.19.0: dọn bỏ 4 clip thân dư (turntable_360, antamina_charge, antamina_rings, antamina_fire) & 1 clip FX dư (antamina_flash_fx), còn đúng 30 clip thân (136f, 3506x3214) + 19 clip FX (74f, 2630x2630), Antamina khóa hướng vòng cung qua đầu, tầm chiêu K70E 1175px, đốt lửa xanh ~10px kentai_burn_fx & chế độ PK Tàn Sát."
     }
   ],
   "approved_item_workflows": [
@@ -1403,15 +2316,41 @@
     "url": "http://localhost:8080/?tab=arena",
     "status": "running",
     "verified_http_status": 200,
-    "active_characters": 11,
+    "active_characters": 13,
     "items_in_catalog": 1,
     "drum_in_roster": true,
     "drum_clips": 11,
     "default_scale": 1.0,
     "arena_url": "http://localhost:8080",
-    "release_version": "0.16.0",
+    "release_version": "0.30.0",
     "owner_approved": true,
     "floating_camera_in_roster": true
   },
-  "last_updated_utc": "2026-11-16T15:29:15Z"
+  "last_updated_utc": "2026-12-10T02:21:10Z",
+  "tasks": [
+    {
+      "id": "west-junkyard-v0.26.0",
+      "status": "done",
+      "notes": "Owner approved & finalized v0.26.0 official combat map Bai rac phia tay (west_junkyard 4800x2700), cleaned work/ & temp root images, synced SemVer & 4-platform builds",
+      "timestamp": "2026-12-05T08:58:32Z"
+    },
+    {
+      "id": "lower-sewer-v0.27.0",
+      "status": "done",
+      "notes": "Owner approved & finalized v0.27.0 official combat map Ha luu cong ngam (lower_sewer 3600x1350), cleaned work/lower_sewer_demo/, synced SemVer & 4-platform builds",
+      "timestamp": "2026-12-07T01:33:53Z"
+    },
+    {
+      "id": "power-substation-v0.28.0",
+      "status": "done",
+      "notes": "Owner approved & finalized v0.28.0 official combat map Tram bien ap (power_substation 5400x1900, 15 sloped solid beams, 500x500 blast crater + uniform rain + 14 smoke + 10 electric arcs), cleaned work/ & temp root images, synced SemVer & 4-platform builds",
+      "timestamp": "2026-12-07T04:19:45Z"
+    },
+    {
+      "id": "west-kaisa-town-v0.30.0",
+      "status": "done",
+      "notes": "Owner approved & finalized v0.30.0 official combat map Phia tay thi tran Kaisa (west_kaisa_town 5760x1350, natural city->bay->promenade->sea transition, red-line wy=830/904, 5 solid buildings, 3 craters, 6 sea reefs ~2x Goku, 6 palms + 9 live 60FPS fires + 14 smoke + Sandstorm -5%, Plan A + Batch 2 hardening), cleaned work/ & temp root images & 26 draft sources, synced SemVer & 4-platform builds",
+      "timestamp": "2026-12-10T01:35:46Z"
+    }
+  ]
 }

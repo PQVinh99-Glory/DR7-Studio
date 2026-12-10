@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+import argparse
 import datetime
 import gzip
 import hashlib
@@ -17,12 +18,13 @@ import json
 import os
 import re
 import socket
+import subprocess
 import sys
 import threading
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 ASSETS_DIR = REPO_ROOT / "assets"
@@ -31,10 +33,259 @@ CATALOG_JSON = ITEMS_DIR / "catalog.json"
 PREVIEW_DIR = Path(__file__).resolve().parent
 BENCHMARK_JSON = REPO_ROOT / "engines" / "benchmark_report.json"
 ROSTER_JSON = ASSETS_DIR / "roster.json"
+CHARACTER_BALANCE_JSON = ASSETS_DIR / "config" / "character_balance.json"
 WEB_EXPORT_DIR = REPO_ROOT / "build" / "web"
 ANDROID_APK_PATH = REPO_ROOT / "build" / "android" / "dr7-studio-debug.apk"
+IOS_IPA_PATH = REPO_ROOT / "build" / "ios" / "dr7-studio-unsigned.ipa"
+IOS_BASE_IPA_PATH = REPO_ROOT / "build" / "ios" / "base" / "dr7-studio-base.ipa"
+IOS_ALTSTORE_JSON_PATH = REPO_ROOT / "build" / "ios" / "altstore-source.json"
 REVIEW_ROOT = REPO_ROOT / "review"
+GODOT_VERSION = os.environ.get("GODOT_VERSION", "4.7.2-stable")
+GODOT_BIN_PATH = REPO_ROOT / "tools" / "godot" / "godot"
+GODOT_INSTALL_SCRIPT = REPO_ROOT / "tools" / "godot" / "install_godot.sh"
+LOOP_SCRIPT = REPO_ROOT / "loop.sh"
+_SHA256_LOCK = threading.Lock()
+_SHA256_FILE_CACHE: dict[tuple[str, int, int], str] = {}
 _APK_SHA256_CACHE: dict[tuple[int, int], str] = {}
+_IPA_SHA256_CACHE: dict[tuple[int, int], str] = {}
+_GODOT_BOOTSTRAP_LOCK = threading.Lock()
+_GODOT_BOOTSTRAP_STATE: dict[str, object] = {
+    "state": "idle",
+    "step": "",
+    "error": "",
+    "updated_at_utc": "",
+}
+
+
+def _utc_now_iso() -> str:
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def get_godot_templates_dir() -> Path:
+    tpl_ver = GODOT_VERSION.replace("-", ".")
+    return Path.home() / ".local" / "share" / "godot" / "export_templates" / tpl_ver
+
+
+def is_godot_installed() -> bool:
+    return GODOT_BIN_PATH.is_file() and os.access(GODOT_BIN_PATH, os.X_OK)
+
+
+def is_godot_web_templates_installed() -> bool:
+    tpl_dir = get_godot_templates_dir()
+    return (tpl_dir / "web_nothreads_release.zip").is_file() or (tpl_dir / "web_release.zip").is_file()
+
+
+def is_godot_web_built(web_dir: Path | None = None) -> bool:
+    target_dir = web_dir if web_dir is not None else WEB_EXPORT_DIR
+    return all((target_dir / name).is_file() for name in ("index.html", "index.pck", "index.wasm", "index.js"))
+
+
+_WASM_HASH_CACHE: dict[str, tuple[int, int, str]] = {}
+_GZ_BUILD_LOCK = threading.Lock()
+_BUNDLES_RESP_LOCK = threading.Lock()
+_BUNDLES_BUILD_LOCK = threading.Lock()
+_BUNDLES_RESP_CACHE: tuple[tuple, bytes] | None = None
+
+
+def _path_sig(p: Path) -> tuple[str, int, int]:
+    try:
+        st = p.stat()
+        return (str(p), int(st.st_size), int(st.st_mtime_ns))
+    except OSError:
+        return (str(p), -1, -1)
+
+
+def load_world_registry() -> dict:
+    reg_path = ASSETS_DIR / "maps" / "world_registry.json"
+    if not reg_path.is_file():
+        return {"schema_version": "dr7.world_registry.v1", "default_map_id": "rocky_plateau", "maps": []}
+    try:
+        return json.loads(reg_path.read_text(encoding="utf-8"))
+    except Exception:
+        return {"schema_version": "dr7.world_registry.v1", "default_map_id": "rocky_plateau", "maps": []}
+
+
+def _bundles_cache_fingerprint() -> tuple:
+    pck_p = WEB_EXPORT_DIR / "index.pck"
+    wasm_p = WEB_EXPORT_DIR / "index.wasm"
+    items_sig = [_path_sig(CATALOG_JSON)]
+    if CATALOG_JSON.is_file():
+        items_sig.extend(_path_sig(p) for p in sorted((ASSETS_DIR / "items").glob("*/*/engine-export.json")))
+    rocky_dir = ASSETS_DIR / "maps" / "rocky_plateau"
+    reg_path = ASSETS_DIR / "maps" / "world_registry.json"
+    map_sigs = [_path_sig(reg_path)]
+    for m_entry in load_world_registry().get("maps", []):
+        if isinstance(m_entry, dict):
+            for k in ("stage_json_path", "terrain_json_path"):
+                rel = str(m_entry.get(k, "")).replace("res://", "")
+                if rel:
+                    map_sigs.append(_path_sig(REPO_ROOT / rel))
+    bundle_sigs = [
+        _path_sig(p)
+        for p in sorted(ASSETS_DIR.glob("*/godot_bundle/engine-export.json"))
+    ]
+    bundle_sigs.extend(_path_sig(p) for p in sorted(ASSETS_DIR.glob("*/godot_bundle/godot/*.tres")))
+    bundle_sigs.extend(_path_sig(p) for p in sorted(ASSETS_DIR.glob("*/godot_bundle/godot/*-atlas-*.png")))
+    bundle_sigs.extend(_path_sig(p) for p in sorted(ASSETS_DIR.glob("*/owner_approval.json")))
+    return (
+        _path_sig(ROSTER_JSON),
+        _path_sig(REVIEW_ROOT / "review-roster.json"),
+        _path_sig(rocky_dir / "arena-stage.json"),
+        _path_sig(rocky_dir / "terrain.json"),
+        _path_sig(rocky_dir / "device-profiles.json"),
+        tuple(map_sigs),
+        tuple(bundle_sigs),
+        _path_sig(ASSETS_DIR / "rituals" / "shenron_summon" / "sequence.json"),
+        _path_sig(ANDROID_APK_PATH),
+        _path_sig(IOS_IPA_PATH),
+        _path_sig(IOS_BASE_IPA_PATH),
+        _path_sig(pck_p),
+        _path_sig(wasm_p),
+        str(_GODOT_BOOTSTRAP_STATE.get("state", "")),
+        tuple(items_sig),
+    )
+
+
+def _cached_file_sha256_12(path: Path) -> str:
+    if not path.is_file():
+        return ""
+    st = path.stat()
+    key = str(path)
+    prev = _WASM_HASH_CACHE.get(key)
+    if prev is not None and prev[0] == st.st_size and prev[1] == int(st.st_mtime_ns):
+        return prev[2]
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        while True:
+            chunk = fh.read(1024 * 1024)
+            if not chunk:
+                break
+            h.update(chunk)
+    digest = h.hexdigest()[:12]
+    _WASM_HASH_CACHE[key] = (st.st_size, int(st.st_mtime_ns), digest)
+    return digest
+
+
+def _ensure_precompressed_gz(src: Path) -> Path | None:
+    if not src.is_file():
+        return None
+    gz_path = src.with_name(src.name + ".gz")
+    src_st = src.stat()
+    if gz_path.is_file():
+        gz_st = gz_path.stat()
+        if gz_st.st_mtime_ns >= src_st.st_mtime_ns and gz_st.st_size > 0:
+            return gz_path
+    with _GZ_BUILD_LOCK:
+        if gz_path.is_file() and gz_path.stat().st_mtime_ns >= src_st.st_mtime_ns and gz_path.stat().st_size > 0:
+            return gz_path
+        tmp_path = gz_path.with_name(gz_path.name + ".tmp")
+        with src.open("rb") as fin, gzip.open(tmp_path, "wb", compresslevel=5) as fout:
+            while True:
+                chunk = fin.read(1024 * 1024)
+                if not chunk:
+                    break
+                fout.write(chunk)
+        os.replace(tmp_path, gz_path)
+    return gz_path
+
+
+def get_godot_web_bootstrap_status() -> dict:
+    web_ready = is_godot_web_built()
+    godot_ok = is_godot_installed()
+    tpl_ok = is_godot_web_templates_installed()
+    pck_path = WEB_EXPORT_DIR / "index.pck"
+    wasm_path = WEB_EXPORT_DIR / "index.wasm"
+    pck_ver = _cached_file_sha256_12(pck_path) if pck_path.is_file() else ""
+    wasm_ver = _cached_file_sha256_12(wasm_path) if wasm_path.is_file() else ""
+    state = str(_GODOT_BOOTSTRAP_STATE.get("state", "idle"))
+    if state == "idle" and web_ready and godot_ok:
+        state = "ready"
+    return {
+        "state": state,
+        "step": str(_GODOT_BOOTSTRAP_STATE.get("step", "")),
+        "error": str(_GODOT_BOOTSTRAP_STATE.get("error", "")),
+        "godot_version": GODOT_VERSION,
+        "godot_installed": godot_ok,
+        "templates_installed": tpl_ok,
+        "godot_web_ready": web_ready,
+        "pck_version": pck_ver,
+        "wasm_version": wasm_ver,
+        "updated_at_utc": str(_GODOT_BOOTSTRAP_STATE.get("updated_at_utc", "")),
+    }
+
+
+def _set_godot_bootstrap_state(state: str, step: str = "", error: str = "") -> None:
+    _GODOT_BOOTSTRAP_STATE["state"] = state
+    _GODOT_BOOTSTRAP_STATE["step"] = step
+    _GODOT_BOOTSTRAP_STATE["error"] = error
+    _GODOT_BOOTSTRAP_STATE["updated_at_utc"] = _utc_now_iso()
+
+
+def ensure_godot_web_ready(force_rebuild: bool = False) -> dict:
+    """Ensure Godot binary, Web export templates, and build/web/index.html are ready."""
+    with _GODOT_BOOTSTRAP_LOCK:
+        if not force_rebuild and is_godot_installed() and is_godot_web_templates_installed() and is_godot_web_built():
+            _set_godot_bootstrap_state("ready", "godot_web_ready")
+            return get_godot_web_bootstrap_status()
+
+        try:
+            if not is_godot_installed() or not is_godot_web_templates_installed():
+                _set_godot_bootstrap_state("bootstrapping", "installing_godot_and_templates")
+                print(
+                    f"[server] Đang tự động tải Godot {GODOT_VERSION} & Export Templates cho Godot Web thật...",
+                    flush=True,
+                )
+                res = subprocess.run(
+                    ["bash", str(GODOT_INSTALL_SCRIPT), "--with-templates"],
+                    cwd=str(REPO_ROOT),
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                if res.returncode != 0:
+                    err = (res.stderr or res.stdout or f"exit {res.returncode}").strip()[-600:]
+                    _set_godot_bootstrap_state("error", "installing_godot_and_templates", err)
+                    print(f"[server][WARN] Tải Godot thất bại: {err}", file=sys.stderr, flush=True)
+                    return get_godot_web_bootstrap_status()
+
+            if force_rebuild or not is_godot_web_built():
+                _set_godot_bootstrap_state("bootstrapping", "exporting_godot_web")
+                print("[server] Đang xuất Godot Web thật (./loop.sh web-export)...", flush=True)
+                res = subprocess.run(
+                    ["bash", str(LOOP_SCRIPT), "web-export"],
+                    cwd=str(REPO_ROOT),
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                if res.returncode != 0 or not is_godot_web_built():
+                    err = (res.stderr or res.stdout or f"exit {res.returncode}").strip()[-600:]
+                    _set_godot_bootstrap_state("error", "exporting_godot_web", err)
+                    print(f"[server][WARN] Export Godot Web thất bại: {err}", file=sys.stderr, flush=True)
+                    return get_godot_web_bootstrap_status()
+
+            _set_godot_bootstrap_state("ready", "godot_web_ready")
+            print("[server][OK] Godot Web thật đã sẵn sàng tại /godot-web/index.html", flush=True)
+            return get_godot_web_bootstrap_status()
+        except Exception as exc:
+            _set_godot_bootstrap_state("error", "exception", str(exc))
+            print(f"[server][WARN] Lỗi bootstrap Godot Web: {exc}", file=sys.stderr, flush=True)
+            return get_godot_web_bootstrap_status()
+
+
+def start_godot_web_bootstrap_async(force_rebuild: bool = False) -> threading.Thread | None:
+    if not force_rebuild and is_godot_installed() and is_godot_web_templates_installed() and is_godot_web_built():
+        _set_godot_bootstrap_state("ready", "godot_web_ready")
+        return None
+    _set_godot_bootstrap_state("bootstrapping", "queued")
+    t = threading.Thread(
+        target=ensure_godot_web_ready,
+        kwargs={"force_rebuild": force_rebuild},
+        name="godot-web-bootstrap",
+        daemon=True,
+    )
+    t.start()
+    return t
 
 
 def load_review_content() -> dict:
@@ -42,44 +293,80 @@ def load_review_content() -> dict:
     roster_path = REVIEW_ROOT / "review-roster.json"
     if not roster_path.is_file():
         return {"roster": {"schema": "dr7-studio.review_roster.v1", "characters": []}, "bundles": []}
-    bundle_dir = REVIEW_ROOT / "floating_camera/godot_bundle"
-    export_path = bundle_dir / "engine-export.json"
     roster = json.loads(roster_path.read_text(encoding="utf-8"))
-    export = json.loads(export_path.read_text(encoding="utf-8"))
-    source = REVIEW_ROOT / "floating_camera/source/FloatingCamera.gif"
-    ch = roster["characters"][0]
-    if sha256_file(source) != ch["canonical_identity"]["sha256"]:
-        raise ValueError("Review source SHA-256 mismatch")
-    for item in export["files"]:
-        if sha256_file(bundle_dir / item["path"]) != item["sha256"]:
-            raise ValueError(f"Review bundle SHA-256 mismatch: {item['path']}")
-    godot_dir = bundle_dir / "godot"
-    tres_path = godot_dir / "floating_camera.tres"
-    atlas_path = godot_dir / "floating_camera-atlas-00.png"
-    if sha256_file(atlas_path) != ch["review_atlas_sha256"]:
-        raise ValueError("Review roster atlas SHA-256 mismatch")
-    parsed = parse_tres(tres_path)
-    atlas_url = "/review/floating_camera/godot_bundle/godot/floating_camera-atlas-00.png"
-    for anim in parsed["animations"].values():
-        for frame in anim["frames"]:
-            frame["atlas_url"] = atlas_url
-    bundle = {
-        "id": "floating_camera_review", "priority": 2,
-        "title": "Floating Camera · Quái Human Test",
-        "name": "floating_camera", "bundle_dir": "res://review/floating_camera/godot_bundle",
-        "scene_2d": "res://review/floating_camera/FloatingCamera.tscn",
-        "frames_2d": "res://review/floating_camera/godot_bundle/godot/floating_camera.tres",
-        "export_json": "res://review/floating_camera/godot_bundle/engine-export.json",
-        "sha256_tres": sha256_file(tres_path),
-        "sha256_atlases": {atlas_path.name: sha256_file(atlas_path)},
-        "frame_size": export["frame_size"], "anchor_px": export["anchor_px"],
-        "default_clip": export["default_clip"],
-        "render_contract": export["render_contract"],
-        "tscn": parse_tscn(godot_dir / "floating_camera.tscn"),
-        "unique_frames": [], "animations": parsed["animations"],
-        "review_status": "human_test_pending",
-    }
-    return {"roster": roster, "bundles": [bundle]}
+    bundles: list[dict] = []
+    for idx, ch in enumerate(roster.get("characters", [])):
+        cid = str(ch.get("character_id") or ch.get("id") or ch.get("name") or f"review_{idx}")
+        bundle_rel = str(ch.get("bundle_dir") or f"res://review/{cid}/godot_bundle").replace("res://", "")
+        bundle_dir = (REPO_ROOT / bundle_rel).resolve()
+        export_path = bundle_dir / "engine-export.json"
+        if not export_path.is_file():
+            continue
+        export = json.loads(export_path.read_text(encoding="utf-8"))
+        ident = ch.get("canonical_identity") or {}
+        src_rel = str(ident.get("source_path") or "").replace("res://", "")
+        if src_rel and ident.get("sha256"):
+            src_path = (REPO_ROOT / src_rel).resolve()
+            if src_path.is_file() and sha256_file(src_path) != ident["sha256"]:
+                raise ValueError(f"Review source SHA-256 mismatch: {src_rel}")
+        for item in export.get("files", []):
+            if sha256_file(bundle_dir / item["path"]) != item["sha256"]:
+                raise ValueError(f"Review bundle SHA-256 mismatch: {item['path']}")
+        godot_dir = bundle_dir / "godot"
+        tres_files = sorted(godot_dir.glob("*.tres"))
+        atlas_files = sorted(godot_dir.glob("*-atlas-*.png"))
+        if not tres_files or not atlas_files:
+            continue
+        tres_path = tres_files[0]
+        atlas_path = atlas_files[0]
+        if ch.get("review_atlas_sha256") and sha256_file(atlas_path) != ch["review_atlas_sha256"]:
+            raise ValueError(f"Review roster atlas SHA-256 mismatch: {cid}")
+        parsed = parse_tres(tres_path)
+        atlas_url = "/" + atlas_path.relative_to(REPO_ROOT).as_posix()
+        for anim in parsed["animations"].values():
+            for frame in anim["frames"]:
+                frame["atlas_url"] = atlas_url
+        sha_atlases = {a.name: sha256_file(a) for a in atlas_files}
+        fx_tres_rel = str(ch.get("fx_tres_path") or "").replace("res://", "")
+        if fx_tres_rel:
+            fx_tres_p = (REPO_ROOT / fx_tres_rel).resolve()
+            fx_atlas_files = sorted(fx_tres_p.parent.glob("*-atlas-*.png")) if fx_tres_p.is_file() else []
+            if fx_tres_p.is_file() and fx_atlas_files:
+                fx_atlas_p = fx_atlas_files[0]
+                if ch.get("fx_atlas_sha256") and sha256_file(fx_atlas_p) != ch["fx_atlas_sha256"]:
+                    raise ValueError(f"Review FX atlas SHA-256 mismatch: {cid}")
+                fx_parsed = parse_tres(fx_tres_p)
+                fx_atlas_url = "/" + fx_atlas_p.relative_to(REPO_ROOT).as_posix()
+                for fx_name, fx_anim in fx_parsed["animations"].items():
+                    if fx_name not in parsed["animations"]:
+                        for frame in fx_anim["frames"]:
+                            frame["atlas_url"] = fx_atlas_url
+                        parsed["animations"][fx_name] = fx_anim
+                for fa in fx_atlas_files:
+                    sha_atlases[fa.name] = sha256_file(fa)
+        tscn_candidates = sorted(godot_dir.glob("*.tscn"))
+        tscn_parsed = parse_tscn(tscn_candidates[0]) if tscn_candidates else {}
+        bundles.append({
+            "id": f"{cid}_review",
+            "priority": 2,
+            "title": str(ch.get("display_name") or f"{cid} · Human Test"),
+            "name": cid,
+            "bundle_dir": "res://" + bundle_dir.relative_to(REPO_ROOT).as_posix(),
+            "scene_2d": str(ch.get("scene_2d") or f"res://review/{cid}/{cid}.tscn"),
+            "frames_2d": "res://" + tres_path.relative_to(REPO_ROOT).as_posix(),
+            "export_json": "res://" + export_path.relative_to(REPO_ROOT).as_posix(),
+            "sha256_tres": sha256_file(tres_path),
+            "sha256_atlases": sha_atlases,
+            "frame_size": export["frame_size"],
+            "anchor_px": export["anchor_px"],
+            "default_clip": export["default_clip"],
+            "render_contract": export["render_contract"],
+            "tscn": tscn_parsed,
+            "unique_frames": [],
+            "animations": parsed["animations"],
+            "review_status": "human_test_pending",
+        })
+    return {"roster": roster, "bundles": bundles}
 
 
 def get_android_apk_info(apk_path: Path | None = None) -> dict:
@@ -92,23 +379,52 @@ def get_android_apk_info(apk_path: Path | None = None) -> dict:
         }
     st = target.stat()
     cache_key = (int(st.st_size), int(st.st_mtime_ns))
-    sha = _APK_SHA256_CACHE.get(cache_key)
+    with _SHA256_LOCK:
+        sha = _APK_SHA256_CACHE.get(cache_key)
     if sha is None:
-        h = hashlib.sha256()
-        with target.open("rb") as fh:
-            while True:
-                chunk = fh.read(1024 * 1024)
-                if not chunk:
-                    break
-                h.update(chunk)
-        sha = h.hexdigest()
-        _APK_SHA256_CACHE.clear()
-        _APK_SHA256_CACHE[cache_key] = sha
+        sha = sha256_file(target)
+        with _SHA256_LOCK:
+            _APK_SHA256_CACHE.clear()
+            _APK_SHA256_CACHE[cache_key] = sha
     built_at = datetime.datetime.fromtimestamp(st.st_mtime, tz=datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     return {
         "available": True,
         "filename": target.name,
         "download_url": "/api/download-android-debug.apk",
+        "size_bytes": int(st.st_size),
+        "size_mb": round(st.st_size / (1024.0 * 1024.0), 1),
+        "sha256": sha,
+        "built_at_utc": built_at,
+    }
+
+
+def get_ios_ipa_info(ipa_path: Path | None = None, base_ipa_path: Path | None = None) -> dict:
+    target = ipa_path if ipa_path is not None else IOS_IPA_PATH
+    base_target = base_ipa_path if base_ipa_path is not None else IOS_BASE_IPA_PATH
+    if not target.is_file():
+        return {
+            "available": False,
+            "filename": target.name,
+            "download_url": "/api/download-ios-unsigned.ipa",
+            "altstore_source_url": "/api/ios-altstore-source.json",
+            "base_ipa_present": base_target.is_file(),
+        }
+    st = target.stat()
+    cache_key = (int(st.st_size), int(st.st_mtime_ns))
+    with _SHA256_LOCK:
+        sha = _IPA_SHA256_CACHE.get(cache_key)
+    if sha is None:
+        sha = sha256_file(target)
+        with _SHA256_LOCK:
+            _IPA_SHA256_CACHE.clear()
+            _IPA_SHA256_CACHE[cache_key] = sha
+    built_at = datetime.datetime.fromtimestamp(st.st_mtime, tz=datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return {
+        "available": True,
+        "filename": target.name,
+        "download_url": "/api/download-ios-unsigned.ipa",
+        "altstore_source_url": "/api/ios-altstore-source.json",
+        "base_ipa_present": base_target.is_file(),
         "size_bytes": int(st.st_size),
         "size_mb": round(st.st_size / (1024.0 * 1024.0), 1),
         "sha256": sha,
@@ -253,11 +569,22 @@ def verify_motion_quality() -> dict:
 
 
 def sha256_file(path: Path) -> str:
+    st = path.stat()
+    cache_key = (str(path.resolve()), int(st.st_size), int(st.st_mtime_ns))
+    with _SHA256_LOCK:
+        cached = _SHA256_FILE_CACHE.get(cache_key)
+    if cached is not None:
+        return cached
     h = hashlib.sha256()
     with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(65536), b""):
+        for chunk in iter(lambda: f.read(262144), b""):
             h.update(chunk)
-    return h.hexdigest()
+    digest = h.hexdigest()
+    with _SHA256_LOCK:
+        if len(_SHA256_FILE_CACHE) > 2048:
+            _SHA256_FILE_CACHE.clear()
+        _SHA256_FILE_CACHE[cache_key] = digest
+    return digest
 
 
 def parse_tres(tres_path: Path) -> dict:
@@ -484,9 +811,10 @@ def build_setups(bundles: list[dict], roster: dict | None = None) -> list[dict]:
     return out
 
 
-def verify_engine_localhost_parity() -> dict:
+def verify_engine_localhost_parity(bundles: list[dict] | None = None) -> dict:
     """Verify 100% Zero-Drift Parity between Engine files (.tres/.tscn/PNG) and Localhost API."""
-    bundles = discover_bundles()
+    if bundles is None:
+        bundles = discover_bundles()
     raw_roster = json.loads(ROSTER_JSON.read_text(encoding="utf-8")) if ROSTER_JSON.is_file() else {"characters": []}
     roster = load_finalized_roster(bundles)
     by_id = {b["id"]: b for b in bundles}
@@ -595,9 +923,26 @@ def verify_arena_stage_parity() -> list[str]:
     if not bg_file or not bg_file.is_file():
         errs.append(f"Missing sample map background: {bg_rel}")
     else:
-        actual_sha = hashlib.sha256(bg_file.read_bytes()).hexdigest()
+        actual_sha = sha256_file(bg_file)
         if actual_sha != map_cfg.get("sha256"):
             errs.append(f"Sample map sha256 mismatch: {actual_sha} != {map_cfg.get('sha256')}")
+
+    ext_map = map_cfg.get("extended_map") or {}
+    if ext_map:
+        ext_bg_rel = str(ext_map.get("background_path") or "")
+        ext_bg_file = REPO_ROOT / ext_bg_rel if ext_bg_rel else None
+        if not ext_bg_file or not ext_bg_file.is_file():
+            errs.append(f"Missing extended_map background: {ext_bg_rel}")
+        elif ext_map.get("sha256") and sha256_file(ext_bg_file) != ext_map.get("sha256"):
+            errs.append(f"Extended map sha256 mismatch: {sha256_file(ext_bg_file)} != {ext_map.get('sha256')}")
+        fg_trees = ext_map.get("foreground_trees") or {}
+        if fg_trees:
+            fg_rel = str(fg_trees.get("path") or "")
+            fg_file = REPO_ROOT / fg_rel if fg_rel else None
+            if not fg_file or not fg_file.is_file():
+                errs.append(f"Missing extended_map foreground_trees: {fg_rel}")
+            elif fg_trees.get("sha256") and sha256_file(fg_file) != fg_trees.get("sha256"):
+                errs.append(f"Foreground trees sha256 mismatch: {sha256_file(fg_file)} != {fg_trees.get('sha256')}")
 
     bezel_cfg = stage.get("phone_bezel", {})
     bezel_rel = bezel_cfg.get("repo_path", "")
@@ -622,7 +967,7 @@ def verify_arena_stage_parity() -> list[str]:
             f'window/stretch/scale_mode="{vp.get("stretch_scale_mode", "fractional")}"',
             f"window/handheld/orientation={vp.get('handheld_orientation_code', 0)}",
             f'renderer/rendering_method="{vp.get("renderer", "gl_compatibility")}"',
-            'run/main_scene="res://scenes/ArenaSandbox.tscn"',
+            'run/main_scene="res://scenes/AppStartup.tscn"',
         ]
         for needle in expected_lines:
             if needle not in pg:
@@ -669,19 +1014,61 @@ def verify_arena_stage_parity() -> list[str]:
                 errs.append(f"Missing terrain {section_key}: {sinfo.get('path')}")
             elif sha256_file(sfile) != sinfo.get("sha256"):
                 errs.append(f"Terrain {section_key} SHA-256 mismatch")
+        ext_bd = terrain.get("extended_backdrop") or {}
+        if ext_bd:
+            if ext_bd.get("path"):
+                ext_f = REPO_ROOT / str(ext_bd["path"])
+                if not ext_f.is_file():
+                    errs.append(f"Missing terrain extended_backdrop: {ext_bd['path']}")
+                elif ext_bd.get("sha256") and sha256_file(ext_f) != ext_bd.get("sha256"):
+                    errs.append("Terrain extended_backdrop SHA-256 mismatch")
+            if ext_bd.get("foreground_trees_path"):
+                ext_t = REPO_ROOT / str(ext_bd["foreground_trees_path"])
+                if not ext_t.is_file():
+                    errs.append(f"Missing terrain extended_backdrop foreground_trees: {ext_bd['foreground_trees_path']}")
+                elif ext_bd.get("foreground_trees_sha256") and sha256_file(ext_t) != ext_bd.get("foreground_trees_sha256"):
+                    errs.append("Terrain extended_backdrop foreground_trees SHA-256 mismatch")
 
     for sc_rel in (
+        "scenes/AppStartup.tscn",
+        "scenes/AppStartup.gd",
+        "scenes/ui/LoginScreen.gd",
+        "scenes/ui/DragonBallLoadingOverlay.gd",
+        "scenes/net/AlphaSessionClient.gd",
         "scenes/ArenaSandbox.tscn",
         "scenes/ArenaSandbox.gd",
         "scenes/SkillAnimator2D.gd",
         "scenes/runtime/DisplayPolicy.gd",
-        "scenes/runtime/TouchHudOverlay.gd",
+        "scenes/runtime/WorldMapRegistry.gd",
+        "scenes/runtime/MobileActionPad.gd",
+        "scenes/runtime/I18nManager.gd",
         "scenes/net/NetworkTransport.gd",
         "scenes/net/WebSocketTransport.gd",
         "scenes/net/ZoneClientSync.gd",
     ):
         if not (REPO_ROOT / sc_rel).is_file():
             errs.append(f"Missing Godot arena scene/runtime file: {sc_rel}")
+
+    world_reg_path = ASSETS_DIR / "maps" / "world_registry.json"
+    if not world_reg_path.is_file():
+        errs.append("Missing assets/maps/world_registry.json")
+    else:
+        wreg = load_world_registry()
+        maps_list = wreg.get("maps", [])
+        if not isinstance(maps_list, list) or not maps_list:
+            errs.append("assets/maps/world_registry.json must define at least 1 map")
+        else:
+            seen_ids: set[str] = set()
+            for m_entry in maps_list:
+                mid = str(m_entry.get("map_id", "")).strip()
+                if not mid or mid in seen_ids:
+                    errs.append(f"Duplicate or empty map_id in world_registry.json: {mid!r}")
+                    continue
+                seen_ids.add(mid)
+                for pkey in ("stage_json_path", "terrain_json_path"):
+                    rel = str(m_entry.get(pkey, "")).replace("res://", "")
+                    if not rel or not (REPO_ROOT / rel).is_file():
+                        errs.append(f"world_registry.json map '{mid}' missing {pkey}: {rel}")
     return errs
 
 
@@ -705,33 +1092,145 @@ def load_map_terrain() -> dict:
         return {}
 
 
+def load_character_balance(roster_doc: dict | None = None) -> dict:
+    """Load assets/config/character_balance.json and dynamically merge 100% of current & future roster characters."""
+    bal: dict = {"schema_version": 1, "global": {}, "action_specs": {}, "characters": {}}
+    bal_sha = ""
+    if CHARACTER_BALANCE_JSON.is_file():
+        bal_sha = sha256_file(CHARACTER_BALANCE_JSON)
+        try:
+            loaded = json.loads(CHARACTER_BALANCE_JSON.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                bal = loaded
+        except Exception:
+            pass
+
+    roster = roster_doc if isinstance(roster_doc, dict) else load_finalized_roster()
+    chars_map = dict(bal.get("characters") or {})
+    ordered_ids: list[str] = []
+
+    # Priority order: heroes first, then bosses, then monsters/NPCs, plus any future roster entries automatically
+    role_priority = {"hero": 0, "hero_legacy": 1, "boss": 2, "monster": 3, "npc_summon": 4}
+
+    roster_by_id: dict[str, dict] = {}
+    for ch in roster.get("characters", []):
+        cid = str(ch.get("character_id", "")).strip()
+        if not cid:
+            continue
+        roster_by_id[cid] = ch
+        if cid not in chars_map:
+            # Auto-synthesize defaults for any future character added to assets/roster.json!
+            rc = ch.get("render_contract") or {}
+            loc = rc.get("locomotion") or {}
+            kind = str(loc.get("kind") or "ground")
+            is_flying = kind == "flight"
+            role = "npc_summon" if kind == "stationary" else ("hero" if ch.get("faction") in ("z_fighters", "hero") else "monster")
+            present = ch.get("present_clips") or []
+            auto_skills: dict = {}
+            if role != "npc_summon":
+                if "attack_light" in present or "attack_nomal" in present:
+                    auto_skills["attack_light"] = {"label": "Đánh thường (Nhẹ)", "default_dmg": 50.0, "cooldown_s": 0.4}
+                if "attack_heavy" in present:
+                    auto_skills["attack_heavy"] = {"label": "Đánh nặng", "default_dmg": 70.0, "cooldown_s": 1.0}
+                if "power_up" in present:
+                    auto_skills["power_up"] = {"label": "Tuyệt chiêu (Power Up)", "default_dmg": 100.0, "cooldown_s": 2.0}
+            chars_map[cid] = {
+                "character_id": cid,
+                "display_name": str(ch.get("display_name") or cid),
+                "role": role,
+                "auto_synced_from_roster": True,
+                "base_stats": {
+                    "max_hp": 0.0 if role == "npc_summon" else (1500.0 if role == "hero" else 1200.0),
+                    "max_mana": 100.0 if role == "hero" else 0.0,
+                    "max_stamina": 100.0,
+                },
+                "movement": {
+                    "kind": kind,
+                    "flying": is_flying,
+                    "default_scale": float(loc.get("default_scale") or 1.0),
+                    "walk_speed_px_s": float(loc.get("speed_px_per_second") or 120.0),
+                    "screen_speed_px_s": float(loc.get("screen_speed_px_per_second") or 120.0),
+                },
+                "skills": auto_skills,
+            }
+        else:
+            # Attach live roster metadata (display_name, clips count, faction) without mutating balance values
+            entry = dict(chars_map[cid])
+            if not entry.get("display_name") and ch.get("display_name"):
+                entry["display_name"] = str(ch["display_name"])
+            entry["present_clips_count"] = len(ch.get("present_clips") or [])
+            entry["faction"] = str(ch.get("faction") or "")
+            chars_map[cid] = entry
+
+    for cid, entry in chars_map.items():
+        if cid not in roster_by_id and entry.get("roster_character_id") in roster_by_id:
+            rc_ch = roster_by_id[entry["roster_character_id"]]
+            entry = dict(entry)
+            entry["present_clips_count"] = len(rc_ch.get("present_clips") or [])
+            entry["faction"] = str(rc_ch.get("faction") or "")
+            chars_map[cid] = entry
+
+    ordered_ids = sorted(
+        chars_map.keys(),
+        key=lambda cid: (role_priority.get(str(chars_map[cid].get("role", "monster")), 9), cid),
+    )
+    return {
+        "schema_version": int(bal.get("schema_version") or 1),
+        "updated_at": str(bal.get("updated_at") or ""),
+        "source_path": "assets/config/character_balance.json",
+        "balance_sha256": bal_sha,
+        "character_order": ordered_ids,
+        "total_characters": len(ordered_ids),
+        "roster_character_count": len(roster_by_id),
+        "global": bal.get("global") or {},
+        "action_specs": bal.get("action_specs") or {},
+        "characters": chars_map,
+    }
+
+
 def build_godot_zip_bytes() -> bytes:
     """Build a lightweight, ready-to-open Godot 4 project ZIP on the fly."""
     buf = io.BytesIO()
     include_paths = [
         REPO_ROOT / "project.godot",
+        REPO_ROOT / "export_presets.cfg",
+        REPO_ROOT / "VERSION",
         REPO_ROOT / "scenes",
         REPO_ROOT / "tests",
         ASSETS_DIR / "maps",
         ASSETS_DIR / "items",
         ASSETS_DIR / "rituals",
+        ASSETS_DIR / "fx",
+        ASSETS_DIR / "i18n",
+        ASSETS_DIR / "config",
+        ASSETS_DIR / "app_icon",
+        ASSETS_DIR / "body_silhouettes.json",
         ROSTER_JSON,
     ]
     if ASSETS_DIR.exists():
         for export_json in sorted(ASSETS_DIR.rglob("engine-export.json")):
             include_paths.append(export_json.parent)
+        for av_png in sorted(ASSETS_DIR.glob("*/avatar_*.png")):
+            include_paths.append(av_png)
+    added_rel_paths: set[str] = set()
     with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         for item in include_paths:
             if not item.exists():
                 continue
             if item.is_file():
-                zf.write(item, item.relative_to(REPO_ROOT).as_posix())
+                rel_str = item.relative_to(REPO_ROOT).as_posix()
+                if rel_str not in added_rel_paths:
+                    added_rel_paths.add(rel_str)
+                    zf.write(item, rel_str)
             else:
                 for sub in sorted(item.rglob("*")):
                     if sub.is_file() and not sub.name.endswith((".pyc", ".uid")):
                         rel_str = sub.relative_to(REPO_ROOT).as_posix()
                         if any(skip in rel_str for skip in ("/godot-sprite3d/", "/aseprite/", "/source/")):
                             continue
+                        if rel_str in added_rel_paths:
+                            continue
+                        added_rel_paths.add(rel_str)
                         zf.write(sub, rel_str)
     return buf.getvalue()
 
@@ -742,7 +1241,7 @@ class PreviewHandler(BaseHTTPRequestHandler):
     def setup(self) -> None:
         super().setup()
         try:
-            self.connection.settimeout(45.0)
+            self.connection.settimeout(180.0)
             self.connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         except OSError:
             pass
@@ -808,7 +1307,61 @@ class PreviewHandler(BaseHTTPRequestHandler):
         if extra_headers:
             headers.update(extra_headers)
         size_bytes = file_path.stat().st_size
-        if compress or size_bytes < 4 * 1024 * 1024:
+
+        # Support RFC 7233 HTTP Range requests (206 Partial Content) on uncompressed files so large binaries
+        # (e.g. Godot Web index.pck) download reliably in parallel resumable chunks through Codespaces proxies.
+        range_hdr = (self.headers.get("Range") or "").strip() if not compress else ""
+        if range_hdr.startswith("bytes=") and size_bytes > 0:
+            spec = range_hdr[len("bytes="):].split(",", 1)[0].strip()
+            m_rng = re.match(r"^(\d*)-(\d*)$", spec)
+            if m_rng and (m_rng.group(1) or m_rng.group(2)):
+                if m_rng.group(1) == "":
+                    suffix_len = int(m_rng.group(2))
+                    start = max(0, size_bytes - suffix_len)
+                    end = size_bytes - 1
+                else:
+                    start = int(m_rng.group(1))
+                    end = int(m_rng.group(2)) if m_rng.group(2) else (size_bytes - 1)
+                if start >= size_bytes or start > end:
+                    self.send_response(416)
+                    self.send_header("Content-Range", f"bytes */{size_bytes}")
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
+                end = min(end, size_bytes - 1)
+                part_len = end - start + 1
+                self.send_response(206)
+                self.send_header("Cache-Control", cache_control)
+                if self.close_connection:
+                    self.send_header("Connection", "close")
+                else:
+                    self.send_header("Connection", "keep-alive")
+                    self.send_header("Keep-Alive", "timeout=30")
+                self.send_header("Content-Type", content_type)
+                self.send_header("Accept-Ranges", "bytes")
+                self.send_header("Content-Range", f"bytes {start}-{end}/{size_bytes}")
+                self.send_header("Content-Length", str(part_len))
+                for k, v in headers.items():
+                    self.send_header(k, v)
+                self.end_headers()
+                if getattr(self, "command", "GET") != "HEAD" and part_len > 0:
+                    try:
+                        with file_path.open("rb") as fh:
+                            fh.seek(start)
+                            remaining = part_len
+                            while remaining > 0:
+                                chunk = fh.read(min(262144, remaining))
+                                if not chunk:
+                                    break
+                                self.wfile.write(chunk)
+                                remaining -= len(chunk)
+                    except (BrokenPipeError, ConnectionResetError, TimeoutError):
+                        self.close_connection = True
+                return
+
+        if not compress:
+            headers.setdefault("Accept-Ranges", "bytes")
+        if size_bytes < 4 * 1024 * 1024:
             self._send_bytes(
                 200,
                 content_type,
@@ -895,6 +1448,24 @@ class PreviewHandler(BaseHTTPRequestHandler):
             self._send_bytes(200, "text/html; charset=utf-8", html_file.read_bytes(), compress=True)
             return
 
+        if req_path.startswith("/static/"):
+            static_root = (PREVIEW_DIR / "static").resolve()
+            rel_name = req_path[len("/static/"):].lstrip("/")
+            target = (static_root / rel_name).resolve()
+            if not target.is_relative_to(static_root) or not target.is_file():
+                self._send_bytes(404, "text/plain; charset=utf-8", b"Static asset not found")
+                return
+            ext = target.suffix.lower()
+            ctype = {
+                ".css": "text/css; charset=utf-8",
+                ".js": "application/javascript; charset=utf-8",
+                ".json": "application/json; charset=utf-8",
+                ".svg": "image/svg+xml",
+                ".png": "image/png",
+            }.get(ext, "application/octet-stream")
+            self._send_file(ctype, target, cache_control="no-cache", compress=ext in (".css", ".js", ".json", ".svg"))
+            return
+
         if req_path == "/rust_combat_sim.wasm":
             wasm_file = PREVIEW_DIR / "rust_combat_sim.wasm"
             if wasm_file.is_file():
@@ -903,28 +1474,84 @@ class PreviewHandler(BaseHTTPRequestHandler):
                 self._send_bytes(404, "text/plain; charset=utf-8", b"WASM not built")
             return
 
+        if req_path == "/api/godot-web-status":
+            data = json.dumps(get_godot_web_bootstrap_status(), ensure_ascii=False, indent=2).encode("utf-8")
+            self._send_bytes(200, "application/json; charset=utf-8", data, cache_control="no-cache", compress=True)
+            return
+
+        if req_path == "/api/character-balance":
+            data = json.dumps(load_character_balance(), ensure_ascii=False, indent=2).encode("utf-8")
+            self._send_bytes(200, "application/json; charset=utf-8", data, cache_control="no-cache", compress=True)
+            return
+
         if req_path == "/api/bundles":
-            bundles = discover_bundles()
-            roster = load_finalized_roster(bundles)
-            parity = verify_engine_localhost_parity()
-            godot_web_index = REPO_ROOT / "build" / "web" / "index.html"
-            payload = {
-                "project_name": "DR7-Studio — Engine Parity & Human Test Workbench",
-                "bundles": bundles,
-                "roster": roster,
-                "setups": build_setups(bundles, roster),
-                "arena_stage": load_arena_stage(),
-                "terrain": load_map_terrain(),
-                "device_profiles": load_device_profiles(),
-                "godot_web_ready": godot_web_index.is_file(),
-                "android_apk": get_android_apk_info(),
-                "rituals": load_rituals(),
-                "items": load_items(),
-                "parity": parity,
-                "motion_quality": verify_motion_quality(),
-                "review": load_review_content(),
-            }
-            data = json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8")
+            global _BUNDLES_RESP_CACHE
+            fp = _bundles_cache_fingerprint()
+            cached_data: bytes | None = None
+            with _BUNDLES_RESP_LOCK:
+                if _BUNDLES_RESP_CACHE is not None and _BUNDLES_RESP_CACHE[0] == fp:
+                    cached_data = _BUNDLES_RESP_CACHE[1]
+            if cached_data is not None:
+                self._send_bytes(200, "application/json; charset=utf-8", cached_data, compress=True)
+                return
+            # Single-flight build lock prevents cold-disk cache stampede when concurrent/rapid clients hit /api/bundles.
+            with _BUNDLES_BUILD_LOCK:
+                fp = _bundles_cache_fingerprint()
+                with _BUNDLES_RESP_LOCK:
+                    if _BUNDLES_RESP_CACHE is not None and _BUNDLES_RESP_CACHE[0] == fp:
+                        cached_data = _BUNDLES_RESP_CACHE[1]
+                if cached_data is not None:
+                    self._send_bytes(200, "application/json; charset=utf-8", cached_data, compress=True)
+                    return
+                bundles = discover_bundles()
+                roster = load_finalized_roster(bundles)
+                parity = verify_engine_localhost_parity(bundles)
+                godot_bootstrap = get_godot_web_bootstrap_status()
+                try:
+                    rituals = load_rituals()
+                except Exception as exc:
+                    rituals = {}
+                    parity["ok"] = False
+                    parity["errors"].append(f"load_rituals error: {exc}")
+                try:
+                    items = load_items()
+                except Exception as exc:
+                    items = {"items": []}
+                    parity["ok"] = False
+                    parity["errors"].append(f"load_items error: {exc}")
+                try:
+                    motion_q = verify_motion_quality()
+                except Exception as exc:
+                    motion_q = {"ok_for_human_test": False, "release_approved": False, "characters": {}, "errors": [str(exc)]}
+                    parity["ok"] = False
+                    parity["errors"].append(f"verify_motion_quality error: {exc}")
+                try:
+                    review_content = load_review_content()
+                except Exception as exc:
+                    review_content = {"roster": {"schema": "dr7-studio.review_roster.v1", "characters": []}, "bundles": []}
+                    parity["ok"] = False
+                    parity["errors"].append(f"load_review_content error: {exc}")
+                payload = {
+                    "project_name": "DR7-Studio — Engine Parity & Human Test Workbench",
+                    "bundles": bundles,
+                    "roster": roster,
+                    "setups": build_setups(bundles, roster),
+                    "arena_stage": load_arena_stage(),
+                    "terrain": load_map_terrain(),
+                    "device_profiles": load_device_profiles(),
+                    "godot_web_ready": bool(godot_bootstrap["godot_web_ready"]),
+                    "godot_web_bootstrap": godot_bootstrap,
+                    "android_apk": get_android_apk_info(),
+                    "ios_ipa": get_ios_ipa_info(),
+                    "rituals": rituals,
+                    "items": items,
+                    "parity": parity,
+                    "motion_quality": motion_q,
+                    "review": review_content,
+                }
+                data = json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8")
+                with _BUNDLES_RESP_LOCK:
+                    _BUNDLES_RESP_CACHE = (fp, data)
             self._send_bytes(200, "application/json; charset=utf-8", data, compress=True)
             return
 
@@ -932,7 +1559,16 @@ class PreviewHandler(BaseHTTPRequestHandler):
             web_root = (REPO_ROOT / "build" / "web").resolve()
             rel_name = req_path[len("/godot-web/"):].lstrip("/") or "index.html"
             target = (web_root / rel_name).resolve()
-            if not str(target).startswith(str(web_root)) or not target.is_file():
+            if not target.is_relative_to(web_root) or not target.is_file():
+                bstate = get_godot_web_bootstrap_status()
+                if bstate.get("state") == "bootstrapping":
+                    self._send_bytes(
+                        503,
+                        "text/plain; charset=utf-8",
+                        f"Godot Web dang tu dong tai va build ({bstate.get('step')})... Vui long thu lai sau vai giay.".encode("utf-8"),
+                        extra_headers={"Retry-After": "2"},
+                    )
+                    return
                 self._send_bytes(404, "text/plain; charset=utf-8", b"Godot Web export not built. Run ./loop.sh web-export")
                 return
             ext = target.suffix.lower()
@@ -945,7 +1581,179 @@ class PreviewHandler(BaseHTTPRequestHandler):
                 ".svg": "image/svg+xml",
                 ".json": "application/json; charset=utf-8",
             }.get(ext, "application/octet-stream")
-            self._send_file(ctype, target, compress=ext in (".html", ".js", ".wasm", ".svg", ".json"))
+            if rel_name == "index.service.worker.js":
+                # Localhost preview: immediately evict any previously cached Godot PWA index.pck/index.wasm so rebuilds show up live without manual cache clearing.
+                kill_sw = (
+                    "self.addEventListener('install', (e) => { self.skipWaiting(); });\n"
+                    "self.addEventListener('activate', (e) => {\n"
+                    "  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.map((k) => caches.delete(k)))).then(() => self.clients.claim()));\n"
+                    "});\n"
+                    "self.addEventListener('fetch', (e) => { e.respondWith(fetch(e.request, { cache: 'no-store' })); });\n"
+                ).encode("utf-8")
+                self._send_bytes(200, "application/javascript; charset=utf-8", kill_sw, cache_control="no-store, no-cache, must-revalidate", compress=False)
+                return
+            if rel_name == "index.html":
+                raw_html = target.read_text(encoding="utf-8", errors="replace")
+                bstat = get_godot_web_bootstrap_status()
+                pck_ver = str(bstat.get("pck_version", "") or "")
+                wasm_ver = str(bstat.get("wasm_version", "") or pck_ver)
+                # Disable PWA SW caching on localhost preview & use hash-keyed CacheStorage ('dr7-godot-hash-v1')
+                # so unchanged index.pck / index.wasm load in 0 MB network on reloads while stale hashes auto-evict!
+                raw_html = raw_html.replace('"serviceWorker":"index.service.worker.js"', '"serviceWorker":""')
+                if pck_ver:
+                    bust_script = (
+                        "<script>(function(){"
+                        "var CACHE_NAME='dr7-godot-hash-v1',PCK_V='" + pck_ver + "',WASM_V='" + wasm_ver + "';"
+                        "if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){});}"
+                        "if('caches' in window){"
+                        "caches.keys().then(function(ks){ks.forEach(function(k){if(k!==CACHE_NAME&&(k.indexOf('DR7-Studio')!==-1||k.indexOf('godot')!==-1))caches.delete(k);});}).catch(function(){});"
+                        "caches.open(CACHE_NAME).then(function(c){return c.keys().then(function(reqs){reqs.forEach(function(rq){"
+                        "var u=rq.url||'';"
+                        "var keep=(u.indexOf('index.pck')!==-1&&u.indexOf('v='+PCK_V)!==-1)||(u.indexOf('index.wasm')!==-1&&u.indexOf('v='+WASM_V)!==-1);"
+                        "if(!keep)c.delete(rq);"
+                        "});});}).catch(function(){});"
+                        "}"
+                        "function setHint(t){try{var st=document.getElementById('status');if(!st)return;var el=document.getElementById('dr7-boot-hint');if(!el){el=document.createElement('div');el.id='dr7-boot-hint';el.style.cssText='position:absolute;bottom:4%;left:0;right:0;text-align:center;font:600 13px/1.4 system-ui,sans-serif;color:#b8d4ff;text-shadow:0 1px 4px #000;';st.appendChild(el);}el.textContent=t;}catch(_e){}}"
+                        "function setBar(done,tot){try{var p=document.getElementById('status-progress');if(p&&tot>0){p.style.display='block';p.max=tot;p.value=Math.min(done,tot);}}catch(_e){}}"
+                        "window.addEventListener('unhandledrejection',function(ev){setHint('Lỗi tải Godot Web: '+String((ev&&ev.reason&&ev.reason.message)||ev.reason||'unknown'));});"
+                        "var _dr7Gl=null;"
+                        "try{var _origGC=HTMLCanvasElement.prototype.getContext;"
+                        "if(typeof _origGC==='function'){HTMLCanvasElement.prototype.getContext=function(type,attrs){"
+                        "var ctx=_origGC.apply(this,arguments);"
+                        "if(ctx&&this&&this.id==='canvas'&&(type==='webgl2'||type==='webgl')){_dr7Gl=ctx;}"
+                        "return ctx;};}}catch(_ge){}"
+                        "window.__dr7ReleaseWebGL=function(){try{if(_dr7Gl){var ext=_dr7Gl.getExtension('WEBGL_lose_context');if(ext&&ext.loseContext)ext.loseContext();_dr7Gl=null;}}catch(_re){}};"
+                        "window.addEventListener('pagehide',function(){window.__dr7ReleaseWebGL();});"
+                        "window.addEventListener('beforeunload',function(){window.__dr7ReleaseWebGL();});"
+                        "window.addEventListener('DOMContentLoaded',function(){setTimeout(function(){try{"
+                        "var n=document.getElementById('status-notice');"
+                        "if(!n||n.style.display==='none'||String(n.textContent||'').indexOf('WebGL2')===-1)return;"
+                        "var reason='';try{var pc=document.createElement('canvas');pc.addEventListener('webglcontextcreationerror',function(e){reason=String((e&&e.statusMessage)||'');});var g2=pc.getContext('webgl2');if(g2){var ex=g2.getExtension('WEBGL_lose_context');if(ex)ex.loseContext();}else{var g1=pc.getContext('webgl');if(g1){reason=(reason?reason+' | ':'')+'chỉ có WebGL1';var ex1=g1.getExtension('WEBGL_lose_context');if(ex1)ex1.loseContext();}}}catch(_pe){reason=String(_pe||'');}"
+                        "var box=document.createElement('div');box.style.cssText='margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.25);text-align:left;font-size:13px;line-height:1.5;color:#fde68a;';"
+                        "box.innerHTML='<b>Chẩn đoán nhanh (Trình duyệt chưa cấp ngữ cảnh WebGL2):</b>'+(reason?'<br>Chi tiết GPU: <code>'+reason.replace(/</g,'&lt;')+'</code>':'')+'<br>1. Đóng <b>toàn bộ cửa sổ</b> Chrome/Edge rồi mở lại (khởi động lại GPU process sau khi tải nhiều bản demo liên tiếp).<br>2. Kiểm tra <code>chrome://settings/system</code> (hoặc <code>edge://settings/system</code>) → bật <b>Use graphics acceleration when available</b> (Dùng tăng tốc đồ họa).<br>3. Mở bằng trình duyệt thật (Chrome/Edge/Firefox), tránh VS Code Simple Browser.<br><button id=\"dr7RetryWebGL\" style=\"margin-top:8px;padding:6px 14px;border-radius:6px;border:1px solid #93c5fd;background:#1d4ed8;color:#fff;font-weight:700;cursor:pointer;\">↻ Thử lại ngay</button>';"
+                        "n.appendChild(box);var rb=document.getElementById('dr7RetryWebGL');if(rb)rb.onclick=function(){location.reload();};"
+                        "}catch(_de){}},180);});"
+                        "var _origFetch=window.fetch;"
+                        "function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}"
+                        "function fetchBufRetry(url,opts,maxTry,label){"
+                        "var attempt=0;"
+                        "function go(){"
+                        "attempt++;"
+                        "return _origFetch.call(window,url,opts).then(function(r){"
+                        "if(!r||!r.ok)throw new Error('HTTP '+(r?r.status:0));"
+                        "return r.arrayBuffer();"
+                        "}).catch(function(err){"
+                        "if(attempt>=maxTry)throw err;"
+                        "if(label)setHint(label+' (thử lại '+attempt+'/'+maxTry+')...');"
+                        "return sleep(400*attempt).then(go);"
+                        "});"
+                        "}"
+                        "return go();"
+                        "}"
+                        "function fetchPckChunked(absUrl,cache){"
+                        "var ct='application/octet-stream';"
+                        "return _origFetch.call(window,absUrl,{method:'HEAD',cache:'default'}).catch(function(){return null;}).then(function(hr){"
+                        "var tot=hr&&hr.ok?parseInt(hr.headers.get('Content-Length')||'0',10):0;"
+                        "var canRng=hr&&hr.ok&&String(hr.headers.get('Accept-Ranges')||'').toLowerCase().indexOf('bytes')!==-1;"
+                        "if(!canRng||!(tot>4*1024*1024)){"
+                        "setHint('Đang tải Sân Tập lần đầu...');"
+                        "return fetchBufRetry(absUrl,{cache:'default'},4,'Đang tải Sân Tập').then(function(buf){"
+                        "if(cache){try{cache.put(absUrl,new Response(buf.slice(0),{status:200,headers:{'Content-Type':ct,'Content-Length':String(buf.byteLength)}})).catch(function(){});}catch(_ce){}}"
+                        "return new Response(buf,{status:200,headers:{'Content-Type':ct,'Content-Length':String(buf.byteLength)}});"
+                        "});"
+                        "}"
+                        "var CHUNK=2*1024*1024,ranges=[],pos=0;"
+                        "while(pos<tot){var end=Math.min(tot-1,pos+CHUNK-1);ranges.push([pos,end]);pos=end+1;}"
+                        "var assembled=new Uint8Array(tot),doneBytes=0,nextIdx=0,totMb=(tot/1048576).toFixed(1);"
+                        "setHint('Đang tải Sân Tập song song: 0.0 / '+totMb+' MB (0%)...');setBar(0,tot);"
+                        "function loadChunk(idx){"
+                        "var st=ranges[idx][0],en=ranges[idx][1],want=en-st+1,tries=0;"
+                        "function run(){"
+                        "tries++;"
+                        "return _origFetch.call(window,absUrl,{cache:'no-store',headers:{'Range':'bytes='+st+'-'+en}}).then(function(r){"
+                        "if(!r||(r.status!==206&&r.status!==200))throw new Error('Range HTTP '+(r?r.status:0));"
+                        "return r.arrayBuffer().then(function(ab){"
+                        "if(r.status===200&&ab.byteLength===tot){assembled.set(new Uint8Array(ab),0);doneBytes=tot;nextIdx=ranges.length;return;}"
+                        "if(ab.byteLength!==want)throw new Error('Chunk truncated '+ab.byteLength+'/'+want);"
+                        "assembled.set(new Uint8Array(ab),st);"
+                        "doneBytes+=want;"
+                        "var pct=Math.min(100,Math.round(doneBytes*100/tot));"
+                        "setBar(doneBytes,tot);"
+                        "setHint('Đang tải Sân Tập song song: '+(doneBytes/1048576).toFixed(1)+' / '+totMb+' MB ('+pct+'%)...');"
+                        "});"
+                        "}).catch(function(err){"
+                        "if(tries>=5)throw err;"
+                        "setHint('Mạng chập chờn — tự nối lại mảnh '+(idx+1)+'/'+ranges.length+' (lần '+tries+')...');"
+                        "return sleep(450*tries).then(run);"
+                        "});"
+                        "}"
+                        "return run();"
+                        "}"
+                        "function worker(){"
+                        "if(nextIdx>=ranges.length)return Promise.resolve();"
+                        "var cur=nextIdx++;"
+                        "return loadChunk(cur).then(worker);"
+                        "}"
+                        "var conc=Math.min(4,ranges.length),ws=[];for(var wi=0;wi<conc;wi++)ws.push(worker());"
+                        "return Promise.all(ws).then(function(){"
+                        "setHint('Đang khởi động Godot Engine 4.7...');"
+                        "if(cache){try{cache.put(absUrl,new Response(assembled.slice().buffer,{status:200,headers:{'Content-Type':ct,'Content-Length':String(tot)}})).catch(function(){});}catch(_ce){}}"
+                        "return new Response(assembled.buffer,{status:200,headers:{'Content-Type':ct,'Content-Length':String(tot)}});"
+                        "});"
+                        "});"
+                        "}"
+                        "if(_origFetch){window.fetch=function(u,o){try{"
+                        "var s=typeof u==='string'?u:(u&&u.url?u.url:'');"
+                        "var isPck=s.indexOf('index.pck')!==-1,isWasm=s.indexOf('index.wasm')!==-1;"
+                        "if(s&&(isPck||isWasm)){"
+                        "var tag=isPck?PCK_V:WASM_V;"
+                        "var urlObj=new URL(s,window.location.href);"
+                        "if(!urlObj.searchParams.has('v')){urlObj.searchParams.set('v',tag);}"
+                        "var absUrl=urlObj.href;"
+                        "var fetchWithCache=function(cache){"
+                        "var lookup=cache?cache.match(absUrl):Promise.resolve(null);"
+                        "return lookup.then(function(hit){"
+                        "if(hit){setHint(isPck?'Đang nạp bản đồ & nhân vật từ bộ nhớ đệm...':'Đang khởi tạo WebGL từ bộ nhớ đệm...');return hit;}"
+                        "if(isPck)return fetchPckChunked(absUrl,cache);"
+                        "setHint('Đang tải lõi WebAssembly (nén gzip ~9.8 MB)...');"
+                        "return fetchBufRetry(absUrl,Object.assign({},o||{},{cache:'default'}),4,'Đang tải lõi WebAssembly').then(function(buf){"
+                        "var ct='application/wasm';"
+                        "if(cache){try{cache.put(absUrl,new Response(buf.slice(0),{status:200,headers:{'Content-Type':ct,'Content-Length':String(buf.byteLength)}})).catch(function(){});}catch(_ce){}}"
+                        "return new Response(buf,{status:200,headers:{'Content-Type':ct,'Content-Length':String(buf.byteLength)}});"
+                        "});"
+                        "});"
+                        "};"
+                        "if('caches' in window){return caches.open(CACHE_NAME).then(fetchWithCache).catch(function(){return fetchWithCache(null);});}"
+                        "return fetchWithCache(null);"
+                        "}}catch(_e){}return _origFetch.call(this,u,o);};}"
+                        "})();</script>"
+                    )
+                    if "<head>" in raw_html:
+                        raw_html = raw_html.replace("<head>", "<head>" + bust_script, 1)
+                    else:
+                        raw_html = bust_script + raw_html
+                self._send_bytes(200, "text/html; charset=utf-8", raw_html.encode("utf-8"), cache_control="no-store, no-cache, must-revalidate", compress=True)
+                return
+            query_params = parse_qs(parsed.query)
+            req_ver = (query_params.get("v") or [""])[0]
+            bstat_now = get_godot_web_bootstrap_status()
+            is_ver_immutable = (
+                (rel_name == "index.pck" and req_ver and req_ver == str(bstat_now.get("pck_version", "")))
+                or (rel_name == "index.wasm" and req_ver and req_ver == str(bstat_now.get("wasm_version", "")))
+            )
+            eff_cache = "public, max-age=31536000, immutable" if is_ver_immutable else "no-cache"
+            if rel_name == "index.wasm" and "gzip" in self.headers.get("Accept-Encoding", "").lower():
+                gz_target = _ensure_precompressed_gz(target)
+                if gz_target is not None and gz_target.is_file():
+                    self._send_file(
+                        ctype,
+                        gz_target,
+                        extra_headers={"Content-Encoding": "gzip", "Vary": "Accept-Encoding"},
+                        cache_control=eff_cache,
+                        compress=False,
+                    )
+                    return
+            self._send_file(ctype, target, cache_control=eff_cache, compress=ext in (".html", ".js", ".wasm", ".svg", ".json"))
             return
 
         if req_path == "/api/benchmarks":
@@ -981,11 +1789,56 @@ class PreviewHandler(BaseHTTPRequestHandler):
             )
             return
 
+        if req_path == "/api/download-ios-unsigned.ipa":
+            if not IOS_IPA_PATH.is_file():
+                self._send_bytes(
+                    404,
+                    "text/plain; charset=utf-8",
+                    b"iOS IPA not built yet. Download base IPA from GitHub Actions into build/ios/base/dr7-studio-base.ipa and run ./loop.sh build-all",
+                )
+                return
+            self._send_file(
+                "application/octet-stream",
+                IOS_IPA_PATH,
+                extra_headers={
+                    "Content-Disposition": f'attachment; filename="{IOS_IPA_PATH.name}"',
+                    "X-Content-Type-Options": "nosniff",
+                },
+                cache_control="no-cache",
+                compress=False,
+            )
+            return
+
+        if req_path == "/api/ios-altstore-source.json":
+            ipa_info = get_ios_ipa_info()
+            if not ipa_info.get("available"):
+                self._send_bytes(404, "application/json; charset=utf-8", b'{"error":"ios_ipa_not_built"}')
+                return
+            ver_txt = (REPO_ROOT / "VERSION").read_text(encoding="utf-8").strip() if (REPO_ROOT / "VERSION").is_file() else "0.16.0"
+            host_hdr = self.headers.get("Host") or "localhost:8080"
+            scheme = "https" if self.headers.get("X-Forwarded-Proto", "").lower() == "https" else "http"
+            base_url = f"{scheme}://{host_hdr}"
+            ios_tools_dir = str(REPO_ROOT / "tools" / "ios")
+            if ios_tools_dir not in sys.path:
+                sys.path.insert(0, ios_tools_dir)
+            import generate_altstore_source  # type: ignore
+            src_payload = generate_altstore_source.build_source_payload(
+                version=ver_txt,
+                download_url=f"{base_url}/api/download-ios-unsigned.ipa",
+                source_url=f"{base_url}/api/ios-altstore-source.json",
+                icon_url=f"{base_url}/assets/app_icon/icon_512.png",
+                size_bytes=int(ipa_info.get("size_bytes", 0)),
+                sha256_hex=str(ipa_info.get("sha256", "")),
+            )
+            data = json.dumps(src_payload, ensure_ascii=False, indent=2).encode("utf-8")
+            self._send_bytes(200, "application/json; charset=utf-8", data, cache_control="no-cache", compress=True)
+            return
+
         if req_path.startswith("/preview-assets/"):
             preview_assets_dir = (REPO_ROOT / "tools" / "preview" / "assets").resolve()
             rel_name = req_path[len("/preview-assets/"):].lstrip("/")
             target = (preview_assets_dir / rel_name).resolve()
-            if not str(target).startswith(str(preview_assets_dir)) or not target.is_file():
+            if not target.is_relative_to(preview_assets_dir) or not target.is_file():
                 self._send_bytes(404, "text/plain; charset=utf-8", b"Not found")
                 return
             ext = target.suffix.lower()
@@ -999,8 +1852,9 @@ class PreviewHandler(BaseHTTPRequestHandler):
             return
 
         if req_path.startswith("/assets/"):
+            assets_root = ASSETS_DIR.resolve()
             target = (REPO_ROOT / req_path.lstrip("/")).resolve()
-            if not str(target).startswith(str(ASSETS_DIR.resolve())) or not target.is_file():
+            if not target.is_relative_to(assets_root) or not target.is_file():
                 self._send_bytes(404, "text/plain; charset=utf-8", b"Not found")
                 return
             ext = target.suffix.lower()
@@ -1016,8 +1870,9 @@ class PreviewHandler(BaseHTTPRequestHandler):
             return
 
         if req_path.startswith("/review/"):
+            review_root = REVIEW_ROOT.resolve()
             target = (REPO_ROOT / req_path.lstrip("/")).resolve()
-            if not str(target).startswith(str(REVIEW_ROOT.resolve())) or target.suffix.lower() != ".png" or not target.is_file():
+            if not target.is_relative_to(review_root) or target.suffix.lower() != ".png" or not target.is_file():
                 self._send_bytes(404, "text/plain; charset=utf-8", b"Not found")
                 return
             self._send_file("image/png", target)
@@ -1058,10 +1913,45 @@ def create_server(port: int) -> ThreadingHTTPServer:
     return ipv4_server
 
 
-def main() -> None:
-    port = int(os.environ.get("PORT", "8080"))
-    server = create_server(port)
-    print(f"DR7-Studio Engine Parity & Human-Test Server listening on http://localhost:{port}", flush=True)
+def parse_cli_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="DR7-Studio Engine Parity & Human-Test Server")
+    parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8080")), help="HTTP port (default: 8080)")
+    parser.add_argument(
+        "--no-auto-godot",
+        action="store_true",
+        default=os.environ.get("DR7_SKIP_AUTO_GODOT_WEB", "").strip().lower() in ("1", "true", "yes"),
+        help="Disable automatic Godot + Web export bootstrap on startup",
+    )
+    parser.add_argument(
+        "--wait-godot-web",
+        action="store_true",
+        default=os.environ.get("DR7_WAIT_GODOT_WEB", "").strip().lower() in ("1", "true", "yes"),
+        help="Wait until Godot Web export completes before listening",
+    )
+    parser.add_argument(
+        "--rebuild-web",
+        action="store_true",
+        default=False,
+        help="Force re-export Godot Web build on startup",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> None:
+    args = parse_cli_args(argv)
+    if not args.no_auto_godot:
+        if args.wait_godot_web:
+            ensure_godot_web_ready(force_rebuild=args.rebuild_web)
+        else:
+            start_godot_web_bootstrap_async(force_rebuild=args.rebuild_web)
+
+    server = create_server(args.port)
+    bstate = get_godot_web_bootstrap_status()
+    print(
+        f"DR7-Studio Engine Parity & Human-Test Server listening on http://localhost:{args.port} "
+        f"(Godot Web: {bstate['state']}, ready={bstate['godot_web_ready']})",
+        flush=True,
+    )
     try:
         server.serve_forever()
     except KeyboardInterrupt:
